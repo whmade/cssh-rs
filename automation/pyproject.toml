@@ -15,14 +15,14 @@ dependencies = [
     "cryptography==50.0.2",
     "mss==10.2.0",
     "imageio==2.38.2",
-    "imageio-ffmpeg==0.8.1",
+    "imageio-ffmpeg==0.8.2",
     "pillow==13.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "ruff==0.17.6",
-    "pyrefly==1.5.0",
+    "pyrefly==1.5.1",
     "pytest==9.2.0",
 ]
 
