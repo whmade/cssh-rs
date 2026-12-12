@@ -76,16 +76,13 @@ fn test_cross_build_windows_x64_host_runs_plain_cargo_build() {
         vec![],
     );
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_windows_arm64_host_builds_with_target_flag() {
-    // Arrange
     let mut mock = mock_expecting_cargo(
         "windows",
         "aarch64",
@@ -94,16 +91,13 @@ fn test_cross_build_windows_arm64_host_builds_with_target_flag() {
     );
     expect_rust_target_installed(&mut mock);
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_leaves_xtask_out_of_a_workspace_build_on_a_windows_x64_host() {
-    // Arrange
     let mock = mock_expecting_cargo(
         "windows",
         "x86_64",
@@ -118,7 +112,6 @@ fn test_cross_build_leaves_xtask_out_of_a_workspace_build_on_a_windows_x64_host(
         vec![],
     );
 
-    // Act
     let result = run_cross_build(
         &mock,
         Target::X86_64PcWindowsMsvc,
@@ -126,7 +119,6 @@ fn test_cross_build_leaves_xtask_out_of_a_workspace_build_on_a_windows_x64_host(
         &strings(&["--workspace", "--all-targets"]),
     );
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
@@ -140,7 +132,6 @@ fn test_cross_build_package_arguments_replace_the_cssh_rs_default() {
         vec!["--package", "cssh-rs-core"],
         vec!["--package=cssh-rs-core"],
     ] {
-        // Arrange
         // A Windows arm64 host builds with `--target`, so xtask stays in a
         // workspace build.
         let mut mock = mock_expecting_cargo(
@@ -151,17 +142,14 @@ fn test_cross_build_package_arguments_replace_the_cssh_rs_default() {
         );
         expect_rust_target_installed(&mut mock);
 
-        // Act
         let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &strings(&extra));
 
-        // Assert
         assert!(result.is_ok(), "{extra:?}: {result:?}");
     }
 }
 
 #[test]
 fn test_cross_build_keeps_the_cssh_rs_default_beside_other_arguments() {
-    // Arrange
     let mut mock = mock_expecting_cargo(
         "linux",
         "x86_64",
@@ -178,7 +166,6 @@ fn test_cross_build_keeps_the_cssh_rs_default_beside_other_arguments() {
     );
     expect_cargo_xwin_ready(&mut mock);
 
-    // Act
     let result = run_cross_build(
         &mock,
         Target::X86_64PcWindowsMsvc,
@@ -186,13 +173,11 @@ fn test_cross_build_keeps_the_cssh_rs_default_beside_other_arguments() {
         &strings(&["--all-targets"]),
     );
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_windows_gnu_host_builds_with_target_flag() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -211,17 +196,14 @@ fn test_cross_build_windows_gnu_host_builds_with_target_flag() {
         vec![],
     );
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_linux_and_macos_hosts_use_cargo_xwin() {
     for host in ["linux", "macos"] {
-        // Arrange
         let mut mock = mock_expecting_cargo(
             host,
             "x86_64",
@@ -238,17 +220,14 @@ fn test_cross_build_linux_and_macos_hosts_use_cargo_xwin() {
         );
         expect_cargo_xwin_ready(&mut mock);
 
-        // Act
         let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-        // Assert
         assert!(result.is_ok(), "{host}: {result:?}");
     }
 }
 
 #[test]
 fn test_run_cargo_for_adds_the_xwin_license_to_the_callers_variables() {
-    // Arrange
     let mut mock = mock_expecting_cargo(
         "linux",
         "x86_64",
@@ -261,7 +240,6 @@ fn test_run_cargo_for_adds_the_xwin_license_to_the_callers_variables() {
     expect_cargo_xwin_ready(&mut mock);
     let toolchain = prepare_toolchain(&mock, Target::X86_64PcWindowsMsvc).unwrap();
 
-    // Act
     let result = run_cargo_for(
         &mock,
         toolchain,
@@ -270,24 +248,20 @@ fn test_run_cargo_for_adds_the_xwin_license_to_the_callers_variables() {
         &[("RUST_BACKTRACE".to_owned(), "1".to_owned())],
     );
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_binary_path_has_the_triple_unless_the_host_is_the_target() {
-    // Arrange
     let toolchain = |kind| Toolchain {
         target: Target::X86_64PcWindowsMsvc,
         kind,
     };
 
-    // Act
     let host = toolchain(ToolchainKind::Host).binary_path("debug");
     let with_target = toolchain(ToolchainKind::HostWithTarget).binary_path("release");
     let cargo_xwin = toolchain(ToolchainKind::CargoXwin).binary_path("release");
 
-    // Assert
     assert_eq!(host, "target/debug/cssh-rs.exe");
     assert_eq!(with_target, format!("target/{TRIPLE}/release/cssh-rs.exe"));
     assert_eq!(cargo_xwin, format!("target/{TRIPLE}/release/cssh-rs.exe"));
@@ -295,7 +269,6 @@ fn test_binary_path_has_the_triple_unless_the_host_is_the_target() {
 
 #[test]
 fn test_cross_build_installs_missing_rust_target() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_host_arch().returning(|| "aarch64");
@@ -307,16 +280,13 @@ fn test_cross_build_installs_missing_rust_target() {
         .returning(|_| Ok(()));
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_installs_missing_cargo_xwin_at_pinned_version() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "linux");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -335,16 +305,13 @@ fn test_cross_build_installs_missing_cargo_xwin_at_pinned_version() {
         .returning(|_, _| Ok(()));
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_build_unsupported_host_errors_before_any_build_work() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "freebsd");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -354,10 +321,8 @@ fn test_cross_build_unsupported_host_errors_before_any_build_work() {
     mock.expect_install_cargo_subcommand().never();
     mock.expect_run_cargo().never();
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("freebsd"), "error did not mention host: {err}");
     assert!(err.contains(TRIPLE), "error did not mention target: {err}");
@@ -365,7 +330,6 @@ fn test_cross_build_unsupported_host_errors_before_any_build_work() {
 
 #[test]
 fn test_cross_build_propagates_build_failure() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -373,10 +337,8 @@ fn test_cross_build_propagates_build_failure() {
     mock.expect_run_cargo()
         .returning(|_, _| anyhow::bail!("link.exe equivalent crashed"));
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result
         .unwrap_err()
         .to_string()
@@ -385,7 +347,6 @@ fn test_cross_build_propagates_build_failure() {
 
 #[test]
 fn test_cross_build_errors_when_llvm_tooling_missing() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "linux");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -396,10 +357,8 @@ fn test_cross_build_errors_when_llvm_tooling_missing() {
     mock.expect_install_cargo_subcommand().never();
     mock.expect_run_cargo().never();
 
-    // Act
     let result = run_cross_build(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("llvm-rc"),
@@ -413,19 +372,15 @@ fn test_cross_build_errors_when_llvm_tooling_missing() {
 
 #[test]
 fn test_cross_lint_runs_the_lint_alias_natively_on_a_windows_x64_host() {
-    // Arrange
     let mock = mock_expecting_cargo("windows", "x86_64", cargo_alias("lint"), vec![]);
 
-    // Act
     let result = run_cross_lint(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_lint_puts_the_target_before_the_clippy_arguments_on_linux() {
-    // Arrange
     let mut mock = mock_expecting_cargo(
         "linux",
         "x86_64",
@@ -445,28 +400,22 @@ fn test_cross_lint_puts_the_target_before_the_clippy_arguments_on_linux() {
     );
     expect_cargo_xwin_ready(&mut mock);
 
-    // Act
     let result = run_cross_lint(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_doc_runs_the_docs_alias_natively_on_a_windows_x64_host() {
-    // Arrange
     let mock = mock_expecting_cargo("windows", "x86_64", cargo_alias("docs"), vec![]);
 
-    // Act
     let result = run_cross_doc(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_doc_uses_cargo_xwin_on_linux() {
-    // Arrange
     let mut mock = mock_expecting_cargo(
         "linux",
         "x86_64",
@@ -483,10 +432,8 @@ fn test_cross_doc_uses_cargo_xwin_on_linux() {
     );
     expect_cargo_xwin_ready(&mut mock);
 
-    // Act
     let result = run_cross_doc(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 

@@ -21,7 +21,6 @@ mock! {
 
 #[test]
 fn test_is_blocklisted_flags_em_dash() {
-    // Arrange / Act / Assert
     assert!(is_blocklisted('\u{2014}'));
 }
 
@@ -130,52 +129,40 @@ fn test_should_scan_excludes_unknown_extensions() {
 
 #[test]
 fn test_scan_bytes_clean_ascii_returns_empty() {
-    // Arrange
     let bytes = b"// Plain ASCII\nfn main() {}\n";
 
-    // Act
     let (violations, non_utf8) = scan_bytes("src/main.rs", bytes);
 
-    // Assert
     assert!(violations.is_empty());
     assert!(!non_utf8);
 }
 
 #[test]
 fn test_scan_bytes_emoji_not_flagged() {
-    // Arrange
     let bytes = "println!(\"\u{1F916} done\");\n".as_bytes();
 
-    // Act
     let (violations, non_utf8) = scan_bytes("src/main.rs", bytes);
 
-    // Assert
     assert!(violations.is_empty());
     assert!(!non_utf8);
 }
 
 #[test]
 fn test_scan_bytes_crlf_not_flagged() {
-    // Arrange
     let bytes = b"// line one\r\n// line two\r\n";
 
-    // Act
     let (violations, non_utf8) = scan_bytes("src/main.rs", bytes);
 
-    // Assert
     assert!(violations.is_empty());
     assert!(!non_utf8);
 }
 
 #[test]
 fn test_scan_bytes_em_dash_reported_with_position() {
-    // Arrange: em-dash on line 2, after "ab".
     let bytes = "fn main() {}\nab\u{2014}cd\n".as_bytes();
 
-    // Act
     let (violations, non_utf8) = scan_bytes("src/main.rs", bytes);
 
-    // Assert
     assert!(!non_utf8);
     assert_eq!(
         violations,
@@ -190,13 +177,10 @@ fn test_scan_bytes_em_dash_reported_with_position() {
 
 #[test]
 fn test_scan_bytes_arrow_reported() {
-    // Arrange: rightwards arrow at start of line 1.
     let bytes = "\u{2192} foo".as_bytes();
 
-    // Act
     let (violations, non_utf8) = scan_bytes("src/lib.rs", bytes);
 
-    // Assert
     assert!(!non_utf8);
     assert_eq!(violations.len(), 1);
     assert_eq!(violations[0].character, '\u{2192}');
@@ -206,13 +190,10 @@ fn test_scan_bytes_arrow_reported() {
 
 #[test]
 fn test_scan_bytes_multiple_violations_reported() {
-    // Arrange
     let bytes = "// \u{2014}\u{2026}\n".as_bytes();
 
-    // Act
     let (violations, non_utf8) = scan_bytes("a.md", bytes);
 
-    // Assert
     assert!(!non_utf8);
     assert_eq!(violations.len(), 2);
     assert_eq!(violations[0].character, '\u{2014}');
@@ -223,20 +204,16 @@ fn test_scan_bytes_multiple_violations_reported() {
 
 #[test]
 fn test_scan_bytes_invalid_utf8_flagged() {
-    // Arrange: lone continuation byte.
     let bytes: &[u8] = &[0x66, 0x6F, 0x80, 0x6F];
 
-    // Act
     let (violations, non_utf8) = scan_bytes("bin", bytes);
 
-    // Assert
     assert!(violations.is_empty());
     assert!(non_utf8);
 }
 
 #[test]
 fn test_check_typography_passes_when_all_clean() {
-    // Arrange
     let mut mock = MockTypographySystemMock::new();
     mock.expect_list_tracked_files()
         .returning(|| Ok(vec!["src/main.rs".to_owned(), "Cargo.lock".to_owned()]));
@@ -248,16 +225,13 @@ fn test_check_typography_passes_when_all_clean() {
         .returning(|_| Ok(b"fn main() {}\n".to_vec()));
     // Cargo.lock must NOT be read because it is in ALLOWED_PATHS.
 
-    // Act
     let result = check_typography(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_check_typography_fails_on_em_dash() {
-    // Arrange
     let mut mock = MockTypographySystemMock::new();
     mock.expect_list_tracked_files()
         .returning(|| Ok(vec!["AGENTS.md".to_owned()]));
@@ -265,10 +239,8 @@ fn test_check_typography_fails_on_em_dash() {
     mock.expect_read_file()
         .returning(|_| Ok("hello \u{2014} world\n".as_bytes().to_vec()));
 
-    // Act
     let result = check_typography(&mock);
 
-    // Assert
     assert!(result.is_err());
     let msg = result.unwrap_err().to_string();
     assert!(msg.contains("forbidden"), "unexpected error: {msg}");
@@ -285,10 +257,8 @@ fn test_check_typography_skips_oversized_file() {
     mock.expect_file_size().returning(|_| Ok(10 * 1024 * 1024));
     // read_file must NOT be called for an oversized file.
 
-    // Act
     let result = check_typography(&mock);
 
-    // Assert
     assert!(result.is_ok());
     testing_logger::validate(|logs| {
         let warnings: Vec<_> = logs.iter().filter(|l| l.level == Level::Warn).collect();
@@ -300,7 +270,6 @@ fn test_check_typography_skips_oversized_file() {
 
 #[test]
 fn test_check_typography_skips_non_utf8_file() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockTypographySystemMock::new();
     mock.expect_list_tracked_files()
@@ -309,10 +278,8 @@ fn test_check_typography_skips_non_utf8_file() {
     mock.expect_read_file()
         .returning(|_| Ok(vec![0x66, 0x6F, 0x80, 0x6F]));
 
-    // Act
     let result = check_typography(&mock);
 
-    // Assert
     assert!(result.is_ok());
     testing_logger::validate(|logs| {
         let warnings: Vec<_> = logs.iter().filter(|l| l.level == Level::Warn).collect();

@@ -62,7 +62,6 @@ fn capture_docker(mock: &mut MockSocialPreviewSystemMock, slot: Arc<Mutex<Docker
 
 #[test]
 fn test_generate_uses_default_out_and_no_token() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_env_var()
         .withf(|k| k == "GITHUB_TOKEN")
@@ -70,10 +69,8 @@ fn test_generate_uses_default_out_and_no_token() {
     let captured = Arc::new(Mutex::new(DockerCall::default()));
     capture_docker(&mut mock, captured.clone());
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_ok());
     let call = captured.lock().unwrap().clone();
     assert_eq!(call.args[0], "run");
@@ -103,7 +100,6 @@ fn test_generate_uses_default_out_and_no_token() {
 
 #[test]
 fn test_generate_cli_token_takes_precedence_over_env() {
-    // Arrange
     let mut mock = base_mock();
     // env_var is not consulted when a CLI token is provided; allow it
     // defensively so the mock never fails on an unexpected call.
@@ -112,10 +108,8 @@ fn test_generate_cli_token_takes_precedence_over_env() {
     let captured = Arc::new(Mutex::new(DockerCall::default()));
     capture_docker(&mut mock, captured.clone());
 
-    // Act
     let result = generate_social_preview(&mock, None, Some("cli-token".into()));
 
-    // Assert
     assert!(result.is_ok());
     let call = captured.lock().unwrap().clone();
     assert!(call
@@ -132,7 +126,6 @@ fn test_generate_cli_token_takes_precedence_over_env() {
 
 #[test]
 fn test_generate_falls_back_to_env_token() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_env_var()
         .withf(|k| k == "GITHUB_TOKEN")
@@ -140,10 +133,8 @@ fn test_generate_falls_back_to_env_token() {
     let captured = Arc::new(Mutex::new(DockerCall::default()));
     capture_docker(&mut mock, captured.clone());
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_ok());
     let call = captured.lock().unwrap().clone();
     assert!(call
@@ -154,7 +145,6 @@ fn test_generate_falls_back_to_env_token() {
 
 #[test]
 fn test_generate_custom_out_drives_ensure_parent_and_container_path() {
-    // Arrange
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
@@ -172,11 +162,9 @@ fn test_generate_custom_out_drives_ensure_parent_and_container_path() {
     let captured = Arc::new(Mutex::new(DockerCall::default()));
     capture_docker(&mut mock, captured.clone());
 
-    // Act
     let result =
         generate_social_preview(&mock, Some(PathBuf::from("custom/dir/preview.png")), None);
 
-    // Assert
     assert!(result.is_ok());
     // host path = workspace_root.join(rel); on Windows join uses \ and
     // on Unix /, so compare component-wise.
@@ -193,24 +181,20 @@ fn test_generate_custom_out_drives_ensure_parent_and_container_path() {
 
 #[test]
 fn test_generate_propagates_docker_error() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_env_var().returning(|_| None);
     mock.expect_run_docker()
         .times(1)
         .returning(|_, _| anyhow::bail!("docker exploded"));
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("docker exploded"));
 }
 
 #[test]
 fn test_generate_rejects_parent_escape_in_out_path() {
-    // Arrange
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
@@ -226,13 +210,11 @@ fn test_generate_rejects_parent_escape_in_out_path() {
     let result =
         generate_social_preview(&mock, Some(PathBuf::from("../outside/preview.png")), None);
 
-    // Assert
     assert!(result.is_err());
 }
 
 #[test]
 fn test_generate_accepts_dotdot_that_stays_inside_workspace() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_env_var().returning(|_| None);
     let captured = Arc::new(Mutex::new(DockerCall::default()));
@@ -242,7 +224,6 @@ fn test_generate_accepts_dotdot_that_stays_inside_workspace() {
     // workspace root, so the path is accepted.
     let result = generate_social_preview(&mock, Some(PathBuf::from("sub/../preview.png")), None);
 
-    // Assert
     assert!(result.is_ok());
     let call = captured.lock().unwrap().clone();
     assert!(call
@@ -253,7 +234,6 @@ fn test_generate_accepts_dotdot_that_stays_inside_workspace() {
 
 #[test]
 fn test_generate_rejects_absolute_path_outside_workspace() {
-    // Arrange
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
@@ -273,13 +253,11 @@ fn test_generate_rejects_absolute_path_outside_workspace() {
     let outside = PathBuf::from("/somewhere-else/out/preview.png");
     let result = generate_social_preview(&mock, Some(outside), None);
 
-    // Assert
     assert!(result.is_err());
 }
 
 #[test]
 fn test_generate_pulls_image_when_missing() {
-    // Arrange
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
@@ -295,31 +273,25 @@ fn test_generate_pulls_image_when_missing() {
         .returning(|_| Ok(()));
     mock.expect_run_docker().times(1).returning(|_, _| Ok(()));
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_generate_skips_pull_when_image_present() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_env_var().returning(|_| None);
     mock.expect_docker_pull().never();
     mock.expect_run_docker().times(1).returning(|_, _| Ok(()));
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_generate_surfaces_docker_not_ready_without_running_container() {
-    // Arrange
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
@@ -331,10 +303,8 @@ fn test_generate_surfaces_docker_not_ready_without_running_container() {
     mock.expect_ensure_parent_dir().never();
     mock.expect_run_docker().never();
 
-    // Act
     let result = generate_social_preview(&mock, None, None);
 
-    // Assert
     assert!(result.is_err());
     assert!(result
         .unwrap_err()

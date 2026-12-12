@@ -30,7 +30,6 @@ fn base_mock() -> MockCoverageSystemMock {
 
 #[test]
 fn test_run_coverage_installs_toolchain_when_missing() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_list_installed_toolchains()
         .returning(|| Ok("stable-x86_64-pc-windows-msvc (default)\n".to_owned()));
@@ -40,16 +39,13 @@ fn test_run_coverage_installs_toolchain_when_missing() {
         .returning(|_| Ok(()));
     mock.expect_run_cargo_llvm_cov().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_run_coverage_skips_install_when_present() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_list_installed_toolchains().returning(|| {
         Ok(format!(
@@ -59,16 +55,13 @@ fn test_run_coverage_skips_install_when_present() {
     mock.expect_install_toolchain().never();
     mock.expect_run_cargo_llvm_cov().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_run_coverage_calls_llvm_cov_in_correct_order() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_list_installed_toolchains()
         .returning(|| Ok(format!("{TOOLCHAIN}-x86_64-pc-windows-msvc\n")));
@@ -106,49 +99,40 @@ fn test_run_coverage_calls_llvm_cov_in_correct_order() {
             Ok(())
         });
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_ok());
     assert_eq!(*call_counter.lock().unwrap(), 4);
 }
 
 #[test]
 fn test_run_coverage_fails_on_version_file_read_error() {
-    // Arrange
     let mut mock = MockCoverageSystemMock::new();
     mock.expect_read_nightly_version_file()
         .returning(|| anyhow::bail!("file not found"));
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("file not found"));
 }
 
 #[test]
 fn test_run_coverage_fails_on_toolchain_install_error() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_list_installed_toolchains()
         .returning(|| Ok(String::new()));
     mock.expect_install_toolchain()
         .returning(|_| anyhow::bail!("install failed"));
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("install failed"));
 }
 
 #[test]
 fn test_run_coverage_fails_on_llvm_cov_error() {
-    // Arrange
     let mut mock = base_mock();
     mock.expect_list_installed_toolchains()
         .returning(|| Ok(format!("{TOOLCHAIN}-x86_64-pc-windows-msvc\n")));
@@ -156,10 +140,8 @@ fn test_run_coverage_fails_on_llvm_cov_error() {
     mock.expect_run_cargo_llvm_cov()
         .returning(|_, _| anyhow::bail!("coverage failed"));
 
-    // Act
     let result = run_coverage(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("coverage failed"));
 }

@@ -8,7 +8,6 @@ mod daemon_workspace_test {
 
     #[test]
     fn test_get_workspace_area() {
-        // Arrange
         let mut mock_windows_api = MockWindowsApi::new();
 
         // Mock system metrics values
@@ -57,10 +56,8 @@ mod daemon_workspace_test {
             .times(1)
             .returning(move |_| return expected_y_size_frame);
 
-        // Act
         let workspace_area = get_workspace_area(&mock_windows_api, daemon_console_height);
 
-        // Assert
         assert_eq!(workspace_area.x, 0);
         assert_eq!(workspace_area.y, 0);
         assert_eq!(workspace_area.width, expected_width - 1); // Function subtracts 1

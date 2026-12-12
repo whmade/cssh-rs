@@ -51,39 +51,30 @@ fn clean_mock() -> MockReleaseSystemMock {
 
 #[test]
 fn test_suggest_next_version_minor_from_main() {
-    // Arrange
     let version = Version::parse("0.18.1").unwrap();
 
-    // Act
     let (release_type, next) = suggest_next_version(&version, "main").unwrap();
 
-    // Assert
     assert_eq!(release_type, ReleaseType::Minor);
     assert_eq!(next, Version::parse("0.19.0").unwrap());
 }
 
 #[test]
 fn test_suggest_next_version_patch_from_maintenance() {
-    // Arrange
     let version = Version::parse("0.18.1").unwrap();
 
-    // Act
     let (release_type, next) = suggest_next_version(&version, "0.18-maintenance").unwrap();
 
-    // Assert
     assert_eq!(release_type, ReleaseType::Patch);
     assert_eq!(next, Version::parse("0.18.2").unwrap());
 }
 
 #[test]
 fn test_suggest_next_version_error_on_unknown_branch() {
-    // Arrange
     let version = Version::parse("0.18.1").unwrap();
 
-    // Act
     let result = suggest_next_version(&version, "feature/something");
 
-    // Assert
     assert!(result.is_err());
 }
 
@@ -114,13 +105,10 @@ fn test_determine_release_type_patch() {
 
 #[test]
 fn test_set_cargo_toml_version_updates_version() {
-    // Arrange: the real root shape - workspace-only, no top-level [package].
     let content = cargo_toml_with_version("0.18.1");
 
-    // Act
     let result = set_cargo_toml_version(&content, "1.0.0").unwrap();
 
-    // Assert
     let doc: toml_edit::DocumentMut = result.parse().unwrap();
     assert_eq!(
         doc["workspace"]["package"]["version"].as_str().unwrap(),
@@ -134,26 +122,20 @@ fn test_set_cargo_toml_version_updates_version() {
 
 #[test]
 fn test_set_cargo_toml_version_preserves_other_fields() {
-    // Arrange
     let content = cargo_toml_with_version("0.18.1");
 
-    // Act
     let result = set_cargo_toml_version(&content, "1.0.0").unwrap();
 
-    // Assert
     let doc: toml_edit::DocumentMut = result.parse().unwrap();
     assert_eq!(doc["workspace"]["members"][0].as_str().unwrap(), "xtask");
 }
 
 #[test]
 fn test_set_cargo_toml_version_errors_when_version_absent() {
-    // Arrange
     let content = "[workspace]\nmembers = [\"xtask\"]\n";
 
-    // Act
     let result = set_cargo_toml_version(content, "1.0.0");
 
-    // Assert
     assert!(result.is_err());
 }
 
@@ -161,23 +143,19 @@ fn test_set_cargo_toml_version_errors_when_version_absent() {
 
 #[test]
 fn test_prepare_release_aborts_when_working_tree_dirty() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_status_porcelain()
         .returning(|| Ok("M src/main.rs\n".to_owned()));
     mock.expect_git_current_branch().never();
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("not clean"));
 }
 
 #[test]
 fn test_prepare_release_aborts_on_unexpected_branch() {
-    // Arrange
     let mut mock = clean_mock();
     mock.expect_git_current_branch()
         .returning(|| Ok("feature/something".to_owned()));
@@ -185,10 +163,8 @@ fn test_prepare_release_aborts_on_unexpected_branch() {
         .returning(|| Ok(cargo_toml_with_version("0.18.1")));
     mock.expect_prompt_user().never();
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_err());
 }
 
@@ -247,7 +223,6 @@ fn main_branch_minor_mock() -> MockReleaseSystemMock {
 
 #[test]
 fn test_prepare_release_minor_creates_maintenance_branch_when_missing() {
-    // Arrange: neither local nor origin has the maintenance branch.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -272,16 +247,13 @@ fn test_prepare_release_minor_creates_maintenance_branch_when_missing() {
     mock.expect_git_checkout().never();
     expect_minor_release_tail(&mut mock);
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_prepare_release_minor_pushes_existing_local_maintenance_branch() {
-    // Arrange: maintenance branch exists locally only.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -305,16 +277,13 @@ fn test_prepare_release_minor_pushes_existing_local_maintenance_branch() {
         .returning(|_| Ok(()));
     expect_minor_release_tail(&mut mock);
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_prepare_release_minor_checks_out_remote_only_maintenance_branch() {
-    // Arrange: maintenance branch exists only on origin.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -330,16 +299,13 @@ fn test_prepare_release_minor_checks_out_remote_only_maintenance_branch() {
     // only push comes from `expect_minor_release_tail` for the release branch.
     expect_minor_release_tail(&mut mock);
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_prepare_release_minor_uses_existing_maintenance_branch_when_up_to_date() {
-    // Arrange: maintenance branch exists locally and on origin, local is current.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -359,16 +325,13 @@ fn test_prepare_release_minor_uses_existing_maintenance_branch_when_up_to_date()
         .returning(|_| Ok(0));
     expect_minor_release_tail(&mut mock);
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_prepare_release_minor_bails_when_existing_maintenance_branch_behind() {
-    // Arrange: both exist, but local is behind origin.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -386,10 +349,8 @@ fn test_prepare_release_minor_bails_when_existing_maintenance_branch_behind() {
     mock.expect_write_cargo_toml().never();
     mock.expect_gh_pr_create().never();
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_err());
     let err = result.unwrap_err().to_string();
     assert!(err.contains("behind origin"), "unexpected error: {err}");
@@ -397,7 +358,6 @@ fn test_prepare_release_minor_bails_when_existing_maintenance_branch_behind() {
 
 #[test]
 fn test_prepare_release_minor_bails_when_existing_maintenance_branch_ahead() {
-    // Arrange: both exist, local has unpushed commits.
     let mut mock = main_branch_minor_mock();
     mock.expect_git_branch_exists_local()
         .withf(|name| name == "0.19-maintenance")
@@ -418,10 +378,8 @@ fn test_prepare_release_minor_bails_when_existing_maintenance_branch_ahead() {
     mock.expect_write_cargo_toml().never();
     mock.expect_gh_pr_create().never();
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_err());
     let err = result.unwrap_err().to_string();
     assert!(err.contains("ahead of origin"), "unexpected error: {err}");
@@ -432,7 +390,6 @@ fn test_prepare_release_minor_bails_when_existing_maintenance_branch_ahead() {
 /// bump directly, without creating a release-branch PR.
 #[test]
 fn test_prepare_release_patch_from_main_uses_existing_maintenance_branch() {
-    // Arrange: on main, current version 0.19.0; user enters custom patch 0.19.2.
     let mut mock = clean_mock();
     mock.expect_git_current_branch()
         .returning(|| Ok("main".to_owned()));
@@ -482,16 +439,13 @@ fn test_prepare_release_patch_from_main_uses_existing_maintenance_branch() {
         .times(1)
         .returning(|_| Ok(()));
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_prepare_release_aborts_on_fetch_failure() {
-    // Arrange: on main preparing a minor release, but fetch fails.
     let mut mock = clean_mock();
     mock.expect_git_current_branch()
         .returning(|| Ok("main".to_owned()));
@@ -508,10 +462,8 @@ fn test_prepare_release_aborts_on_fetch_failure() {
     mock.expect_write_cargo_toml().never();
     mock.expect_gh_pr_create().never();
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_err());
     let err = format!("{:#}", result.unwrap_err());
     assert!(
@@ -522,7 +474,6 @@ fn test_prepare_release_aborts_on_fetch_failure() {
 
 #[test]
 fn test_prepare_release_happy_path_maintenance_branch() {
-    // Arrange
     let mut mock = clean_mock();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -553,10 +504,8 @@ fn test_prepare_release_happy_path_maintenance_branch() {
         .times(1)
         .returning(|_| Ok(()));
 
-    // Act
     let result = prepare_release(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
@@ -564,16 +513,13 @@ fn test_prepare_release_happy_path_maintenance_branch() {
 
 #[test]
 fn test_create_release_tag_aborts_when_not_on_maintenance() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("main".to_owned()));
     mock.expect_read_cargo_toml().never();
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result
         .unwrap_err()
@@ -583,7 +529,6 @@ fn test_create_release_tag_aborts_when_not_on_maintenance() {
 
 #[test]
 fn test_create_release_tag_aborts_when_tag_exists() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -593,17 +538,14 @@ fn test_create_release_tag_aborts_when_tag_exists() {
         .returning(|_| Ok("0.18.1\n".to_owned()));
     mock.expect_git_log_latest_subject().never();
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("already exists"));
 }
 
 #[test]
 fn test_create_release_tag_aborts_when_commit_message_mismatch() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -614,10 +556,8 @@ fn test_create_release_tag_aborts_when_commit_message_mismatch() {
         .returning(|| Ok("fix something".to_owned()));
     mock.expect_git_fetch().never();
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result
         .unwrap_err()
@@ -627,7 +567,6 @@ fn test_create_release_tag_aborts_when_commit_message_mismatch() {
 
 #[test]
 fn test_create_release_tag_aborts_when_behind_remote() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -640,17 +579,14 @@ fn test_create_release_tag_aborts_when_behind_remote() {
     mock.expect_git_rev_list_count_behind().returning(|_| Ok(2));
     mock.expect_prompt_user().never();
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("behind remote"));
 }
 
 #[test]
 fn test_create_release_tag_happy_path() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -673,16 +609,13 @@ fn test_create_release_tag_happy_path() {
         .times(1)
         .returning(|_| Ok(()));
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_create_release_tag_cancelled_by_user() {
-    // Arrange
     let mut mock = MockReleaseSystemMock::new();
     mock.expect_git_current_branch()
         .returning(|| Ok("0.18-maintenance".to_owned()));
@@ -698,9 +631,7 @@ fn test_create_release_tag_cancelled_by_user() {
         .returning(|_| Ok("n".to_owned()));
     mock.expect_git_create_annotated_tag().never();
 
-    // Act
     let result = create_release_tag(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }
