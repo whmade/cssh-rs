@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from PIL.ImageDraw import ImageDraw
     from PIL.ImageFont import FreeTypeFont, ImageFont
 
-    # Per-frame overlay: (RGB frame, monotonic capture time) -> frame to write.
     Overlay = Callable[[object, float], object]
 
 LOGGER = logging.getLogger(__name__)
@@ -50,7 +49,6 @@ class ScreenRecorder:
         self._banner_lock = threading.Lock()
         self._banner_text: str | None = None
         self._banner_until = 0.0
-        # Applied in order per frame; banner first so overlays composite over it.
         self._overlays: list[Overlay] = [self._banner_overlay]
 
     def start_recording(self, name: str, output_dir: str, fps: int = DEFAULT_FPS) -> str:
@@ -217,14 +215,12 @@ class ScreenRecorder:
                         try:
                             frame = overlay(frame, now)
                         except Exception as exc:
-                            # Broad by design: one overlay must not abort recording.
                             LOGGER.warning("overlay failed, skipped this frame: %s", exc)
                     # get_writer's declared return type omits append_data.
                     writer.append_data(frame)  # pyrefly: ignore[missing-attribute]
                     next_capture += frame_interval
                     stop_event.wait(max(0.0, next_capture - time.monotonic()))
         except Exception as exc:
-            # Broad by design: recording is best-effort and must never fail a suite.
             LOGGER.warning("screen recording failed for %s: %s", output_path, exc)
         finally:
             # Never leave a start waiter hanging if capture never reached its loop.

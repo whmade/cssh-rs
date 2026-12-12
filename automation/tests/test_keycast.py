@@ -27,12 +27,11 @@ def test_active_filters_by_fade_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("cssh_rs_automation.keycast.time.monotonic", lambda: now["t"])
     keycast = Keycast(fade_seconds=2.0, max_labels=4)
 
-    keycast.record("A", "key")  # stamped at 100.0
+    keycast.record("A", "key")
     now["t"] = 101.0
-    keycast.record("B", "key")  # stamped at 101.0
+    keycast.record("B", "key")
 
     assert keycast.active(101.5) == [("A", "key"), ("B", "key")]
-    # A is now 2.5s old (past the 2.0s fade); B at 1.5s survives.
     assert keycast.active(102.5) == [("B", "key")]
 
 
@@ -64,9 +63,9 @@ def test_expired_text_token_is_not_extended(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr("cssh_rs_automation.keycast.time.monotonic", lambda: now["t"])
     keycast = Keycast(fade_seconds=2.0)
 
-    keycast.record("a", "text")  # stamped at 0.0
+    keycast.record("a", "text")
     now["t"] = 5.0
-    keycast.record("b", "text")  # the "a" token has faded, so start fresh
+    keycast.record("b", "text")
 
     assert keycast.active(5.0) == [("b", "text")]
 

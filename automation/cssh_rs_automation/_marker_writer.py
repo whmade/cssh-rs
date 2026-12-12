@@ -123,7 +123,6 @@ def _read_console(fd: int, max_units: int) -> bytes:
     import msvcrt
     from ctypes import wintypes
 
-    # These ctypes and msvcrt names exist only in the Windows typeshed stubs.
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
     kernel32.ReadConsoleW.argtypes = [
         wintypes.HANDLE,
@@ -147,7 +146,6 @@ def _set_console_mode(fd: int, mode: int) -> None:
     import msvcrt
     from ctypes import wintypes
 
-    # These ctypes and msvcrt names exist only in the Windows typeshed stubs.
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
     kernel32.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
     kernel32.SetConsoleMode.restype = wintypes.BOOL

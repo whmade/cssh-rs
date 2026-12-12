@@ -32,11 +32,9 @@ ${CSSH_RS_BINARY}           %{CSSH_RS_BINARY}
 ${CLIENT}                   alpha
 ${CLUSTER_NAME}             e2e
 ${GERMAN_LAYOUT}            00000407
-# What German types for AltGr+E, 7, 8, 9, 0, Q, sharp-s, plus and less-than.
 ${ALTGR_CHARACTERS}         €{[]}@\\~|
 ${EURO}                     €
 ${AT_SIGN}                  @
-# Characters German has no key for: letters, pasted without modifiers, and a surrogate-pair emoji.
 ${KEYLESS_CHARACTERS}       éá\U0001F600
 
 

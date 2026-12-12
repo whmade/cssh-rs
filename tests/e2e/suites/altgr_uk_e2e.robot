@@ -21,7 +21,6 @@ ${CSSH_RS_BINARY}       %{CSSH_RS_BINARY}
 @{ALIASES}              alpha    bravo
 ${CLUSTER_NAME}         e2e
 ${UK_LAYOUT}            00000809
-# What the UK layout types for AltGr+4, AltGr+E, Shift+AltGr+E and AltGr+A.
 ${EURO}                 €
 ${E_ACUTE}              é
 ${CAPITAL_E_ACUTE}      É

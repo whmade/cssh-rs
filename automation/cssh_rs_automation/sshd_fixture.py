@@ -28,13 +28,11 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-# Fallback sshd.exe locations on Windows, tried when it is not on PATH.
 DEFAULT_SSHD_LOCATIONS = (
     r"C:\Windows\System32\OpenSSH\sshd.exe",
     r"C:\Program Files\OpenSSH\sshd.exe",
 )
 
-# Fallback Git-for-Windows bash locations on Windows, tried as a last resort.
 DEFAULT_BASH_LOCATIONS = (
     r"C:\Program Files\Git\bin\bash.exe",
     r"C:\Program Files (x86)\Git\bin\bash.exe",
@@ -52,7 +50,6 @@ REMOVE_TEMPDIR_RETRY_SECONDS = 0.2
 # reject path separators, whitespace and control characters.
 ALIAS_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 
-# A caller-supplied port must be unprivileged so the fixture binds without admin.
 MIN_UNPRIVILEGED_PORT = 1024
 MAX_TCP_PORT = 65535
 

@@ -188,7 +188,6 @@ def test_running_keyword_wires_each_keystrokes_instance_once() -> None:
     listener.start_library_keyword(object(), _keyword(keystrokes), object())
     keystrokes.type_text("hi")
 
-    # Wired once, so the keystroke is recorded once rather than duplicated.
     assert listener._keycast.active(time.monotonic()) == [("hi", "text")]
 
 
@@ -210,6 +209,5 @@ def test_start_suite_resets_keycast_and_wiring() -> None:
 
     listener.start_suite(_suite("next", has_tests=True), object())
 
-    # The new suite's recording starts with no leftover labels or wiring state.
     assert listener._keycast.active(time.monotonic()) == []
     assert listener._wired_keystrokes == set()

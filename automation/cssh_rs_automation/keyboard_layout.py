@@ -18,8 +18,6 @@ _POLL_INTERVAL_SECONDS = 0.1
 
 _WM_INPUTLANGCHANGEREQUEST = 0x0050
 _TH32CS_SNAPTHREAD = 0x00000004
-# Process creation flag that gives the child its own console window:
-# https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags
 _CREATE_NEW_CONSOLE = 0x00000010
 
 
@@ -255,7 +253,6 @@ def _window_keyboard_layout(hwnd: int) -> int:
         )
 
     user32 = _user32()
-    # ctypes.WinDLL exists only in the Windows typeshed stub; _user32 guards it.
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
     kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
     kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
@@ -310,5 +307,4 @@ def _user32() -> Any:
 
     import ctypes
 
-    # ctypes.WinDLL exists only in the Windows typeshed stub; guarded above.
     return ctypes.WinDLL("user32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
