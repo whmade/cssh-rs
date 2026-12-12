@@ -130,7 +130,6 @@ impl Drop for ScopedScreenBuffer {
 fn test_palette_tint_leaves_cell_attributes_untouched() {
     let screen = ScopedScreenBuffer::new();
     screen.enable_vt();
-    // Legacy green text on row 0, truecolor magenta blocks on row 1.
     screen.write_run(0, "LEGACY>", 0x0A);
     screen.write_vt(
         1,

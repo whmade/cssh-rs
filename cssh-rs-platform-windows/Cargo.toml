@@ -5,9 +5,6 @@ edition = "2021"
 license-file = "../LICENSE.txt"
 
 [features]
-# Exposes the `mockall`-generated `MockWindowsApi` so dependent crates can
-# unit-test code that takes `&dyn WindowsApi` without pulling the real
-# Windows APIs at test time. Enabled by `cssh-rs-core` via `dev-dependencies`.
 mock = ["dep:mockall"]
 
 [dependencies]
