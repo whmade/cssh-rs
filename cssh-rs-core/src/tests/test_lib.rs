@@ -64,7 +64,6 @@ mod windows_settings_guard_test {
             )
             .times(1)
             .returning(|_, _, _| return true);
-        // On drop the created key is removed, which undoes the values too.
         mock_registry
             .expect_delete_registry_key()
             .with(eq(DEFAULT_TERMINAL_APP_REGISTRY_PATH))
@@ -178,7 +177,6 @@ mod windows_settings_guard_test {
             .times(1)
             .returning(|_, _, _| return true);
 
-        // On drop the original values are set back.
         mock_registry
             .expect_set_registry_string_value()
             .with(
@@ -257,7 +255,6 @@ mod windows_settings_guard_test {
             )
             .times(1)
             .returning(|_, _, _| return true);
-        // On drop the created values are deleted; the pre-existing key is kept.
         mock_registry
             .expect_delete_registry_string_value()
             .with(
@@ -307,8 +304,7 @@ mod create_process_api_test {
 
         assert!(result.is_some());
         let process_info = result.unwrap();
-        // Verify that PROCESS_INFORMATION was properly initialized
-        assert_eq!(process_info.dwProcessId, 0); // Default initialization
+        assert_eq!(process_info.dwProcessId, 0);
         assert_eq!(process_info.dwThreadId, 0);
     }
 
@@ -336,7 +332,7 @@ mod create_process_api_test {
     fn test_create_process_with_command_line_api_empty_command() {
         let mut mock_api = MockWindowsApi::new();
         let application = "test.exe";
-        let command_line = vec![0]; // Just null terminator
+        let command_line = vec![0];
 
         mock_api
             .expect_create_process_raw()
@@ -500,7 +496,6 @@ mod logger_test {
             .returning(|_| return true);
 
         init_logger_with_fs(&mock_fs, "test_daemon");
-        // Test passes if all expected calls were made
     }
 
     /// Tests init_logger with directory creation failure.
@@ -524,7 +519,6 @@ mod logger_test {
             .returning(|_| return false);
 
         init_logger_with_fs(&mock_fs, "test_daemon");
-        // Test passes if logger handles directory failure gracefully
     }
 
     /// Tests init_logger with file creation failure.
@@ -548,7 +542,6 @@ mod logger_test {
             .returning(|_| return false);
 
         init_logger_with_fs(&mock_fs, "test_daemon");
-        // Test passes if logger handles file creation failure gracefully
     }
 
     /// Tests init_logger with various name inputs.

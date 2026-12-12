@@ -432,7 +432,7 @@ mod daemon_test {
             };
         };
         clients.push(make_client(1000));
-        clients.push(make_client(1000)); // duplicate - must panic
+        clients.push(make_client(1000));
     }
 
     #[test]
@@ -480,11 +480,9 @@ mod daemon_test {
         assert_eq!(clients.get_by_pid(3000).unwrap().hostname, "host-c");
         assert!(clients.get_by_pid(9999).is_none());
 
-        // iter preserves insertion order
         let hostnames: Vec<&str> = clients.iter().map(|c| return c.hostname.as_str()).collect();
         assert_eq!(hostnames, vec!["host-a", "host-b", "host-c"]);
 
-        // retain rebuilds the PID index so lookups remain consistent
         clients.retain(|client| return client.process_id != 2000);
         assert_eq!(clients.len(), 2);
         assert!(clients.get_by_pid(2000).is_none());
@@ -504,7 +502,6 @@ mod daemon_test {
             process_id: pid,
             state_sender: watch::channel(state).0,
             highlight_sender: watch::channel(false).0,
-            // Overwritten by `Clients::push` to its dense list-position.
             tile_index: 0,
         };
     }
@@ -543,7 +540,6 @@ mod daemon_test {
             ]
         );
 
-        // Press `t` once: snapshot every state, then flip each.
         let toggle = |c: &Clients| {
             let flips: Vec<ClientState> = c
                 .iter()
@@ -554,9 +550,6 @@ mod daemon_test {
                     };
                 })
                 .collect();
-            // `send_replace` succeeds even when no task has subscribed;
-            // tests don't spin up the pipe-server routine that would
-            // normally hold the receiver.
             for (client, flipped) in c.iter().zip(flips) {
                 client.state_sender.send_replace(flipped);
             }
@@ -573,7 +566,6 @@ mod daemon_test {
             ]
         );
 
-        // Press `t` again: every client flips back to its initial state.
         toggle(&clients);
         assert_eq!(snapshot(&clients), initial);
     }
@@ -777,9 +769,6 @@ mod daemon_test {
             ControlModeState::EnableDisableSubmenu { .. }
         ));
 
-        // Second press without re-entering the submenu: the submenu
-        // must still be open from the first press, and the toggle is
-        // its own inverse.
         daemon.handle_enable_disable_submenu_key(
             &mock_no_calls(),
             &clients,
@@ -839,8 +828,6 @@ mod daemon_test {
 
         let config = DaemonConfig::default();
         let clusters: Vec<Cluster> = Vec::new();
-        // Submenu entry on an empty cluster leaves the highlight at
-        // `None`; the dispatch must not panic.
         let mut daemon = Daemon::for_test(
             &config,
             &clusters,
@@ -1030,9 +1017,6 @@ mod daemon_test {
         use windows::Win32::System::Console::{CONSOLE_SCREEN_BUFFER_INFO, COORD, INPUT_RECORD_0};
         use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 
-        // Arrange: a daemon already in `Active` control mode and a mock
-        // that stubs the console calls `quit_control_mode` makes via
-        // `print_instructions` -> `clear_screen`.
         let config = DaemonConfig::default();
         let clusters: Vec<Cluster> = Vec::new();
         let mut daemon = Daemon::for_test(&config, &clusters, ControlModeState::Active);
@@ -1063,9 +1047,6 @@ mod daemon_test {
         let clients: Arc<Mutex<Clients>> = Arc::new(Mutex::new(Clients::new()));
         let consumed = daemon.control_mode_is_active(&mock, &clients, esc_input);
 
-        // Assert: the `Esc` is reported as owned by control mode (so the
-        // caller will skip forwarding it) and the state machine is back
-        // to `Inactive`.
         assert!(consumed);
         assert_eq!(daemon.control_mode_state, ControlModeState::Inactive);
     }
@@ -1407,7 +1388,6 @@ mod daemon_test {
     /// tiler. The tiler is the spec.
     #[test]
     fn test_grid_dimensions_matches_tiler_formula() {
-        // aspect ratio 1.78 ~ 16:9, adjustment 0.0 (square-ish).
         assert_eq!(grid_dimensions(7, 1.78, 0.0), (4, 2));
         assert_eq!(grid_dimensions(9, 1.78, 0.0), (5, 2));
         assert_eq!(grid_dimensions(1, 1.78, 0.0), (1, 1));
@@ -1420,15 +1400,11 @@ mod daemon_test {
     /// gap matches what the user sees.
     #[test]
     fn test_grid_preserves_layout_after_retain() {
-        // 6 cells laid out 3x2; client 1 closes without retile.
         let grid = ClientGrid::from_tiled_pids(&[(2, 1), (3, 2), (4, 3), (5, 4), (6, 5)], 6, 3, 2);
 
-        // Client 2 keeps its original cell (row 0, col 1).
         let cell_2 = grid.cell(2).unwrap();
         assert_eq!((cell_2.row, cell_2.col), (0, 1));
 
-        // Right from client 2 lands on client 3 at (row 0, col 2), not
-        // on client 4 across the row boundary.
         assert_eq!(
             next_submenu_selection(
                 &grid,
@@ -1439,8 +1415,6 @@ mod daemon_test {
             ),
             (Some(3), Some(2)),
         );
-        // And Right from client 3 clamps in place (row 0 still has no
-        // surviving cell at col 3).
         assert_eq!(
             next_submenu_selection(
                 &grid,
@@ -1457,13 +1431,8 @@ mod daemon_test {
     /// closed lands on the nearest surviving cell in that row.
     #[test]
     fn test_grid_vertical_snap_into_gap() {
-        // 6 cells laid out 3x2; close client 5 (row 1, col 1).
         let grid = ClientGrid::from_tiled_pids(&[(1, 0), (2, 1), (3, 2), (4, 3), (6, 5)], 6, 3, 2);
 
-        // Down from client 2 (anchor col=1) would target row 1 col 1,
-        // but that cell is gone. Snap to nearest surviving cell in row
-        // 1: client 4 (col 0, distance 1) wins the tiebreak against
-        // client 6 (col 2, distance 1) by having the smaller col.
         assert_eq!(
             next_submenu_selection(
                 &grid,
@@ -1486,14 +1455,11 @@ mod daemon_test {
         for pid in [10u32, 20, 30, 40, 50, 60] {
             clients.push(make_client_with_state(pid, ClientState::Active));
         }
-        // Drop two clients without retile.
         clients.retain(|c| return c.process_id != 20 && c.process_id != 50);
-        // The surviving clients keep their original tile_index.
         let pre_retile: Vec<usize> = clients.iter().map(|c| return c.tile_index).collect();
         assert_eq!(pre_retile, vec![0, 2, 3, 5]);
         assert_eq!(clients.layout_n, 6);
 
-        // Simulate a retile.
         let surviving_pids: Vec<u32> = clients.iter().map(|c| return c.process_id).collect();
         clients.reset_tile_layout(&surviving_pids);
 
@@ -1623,8 +1589,6 @@ mod daemon_test {
         clients.push(make_client_with_state(1, ClientState::Active));
         clients.push(make_client_with_state(2, ClientState::Active));
         clients.push(make_client_with_state(3, ClientState::Active));
-        // Start with client 0 highlighted, matching the state just
-        // after `OpenEnableDisableSubmenu`.
         clients.first().unwrap().highlight_sender.send_replace(true);
         let clients = Mutex::new(clients);
 
@@ -1701,24 +1665,16 @@ mod daemon_test {
     #[test]
     fn test_apply_submenu_highlight_handles_index_reuse_after_retain() {
         let mut clients = Clients::new();
-        // Two clients, the first is highlighted (state right after
-        // `OpenEnableDisableSubmenu`).
         clients.push(make_client_with_state(1, ClientState::Active));
         clients.push(make_client_with_state(2, ClientState::Active));
         clients.first().unwrap().highlight_sender.send_replace(true);
 
-        // The background monitor would call `retain` to remove the
-        // exited client; do the same here.
         clients.retain(|client| return client.process_id != 1);
         assert_eq!(clients.len(), 1);
-        // The surviving client (PID 2) was never highlighted: its
-        // `highlight_sender` is still `false`.
         assert!(!*clients.first().unwrap().highlight_sender.borrow());
 
         let config = DaemonConfig::default();
         let clusters: Vec<Cluster> = Vec::new();
-        // The daemon thought PID 1 was highlighted before retain;
-        // re-anchoring on the surviving PID 2 must turn its highlight on.
         let daemon = Daemon::for_test(
             &config,
             &clusters,
@@ -1746,14 +1702,11 @@ mod daemon_test {
     #[test]
     fn test_apply_submenu_highlight_clears_shifted_client_after_retain() {
         let mut clients = Clients::new();
-        // Three clients, the second is highlighted.
         clients.push(make_client_with_state(1, ClientState::Active));
         clients.push(make_client_with_state(2, ClientState::Active));
         clients.push(make_client_with_state(3, ClientState::Active));
         clients.get(1).unwrap().highlight_sender.send_replace(true);
 
-        // Drop the FIRST client - PID 2 (still highlighted) shifts
-        // to index 0, PID 3 shifts to index 1.
         clients.retain(|client| return client.process_id != 1);
         assert_eq!(clients.len(), 2);
         assert_eq!(
@@ -1773,10 +1726,6 @@ mod daemon_test {
             },
         );
 
-        // User navigates `Down`: the daemon now wants PID 3
-        // highlighted. The clear half must find PID 2 by id and turn
-        // it off, even though it is no longer at the index the daemon
-        // last saw it at.
         daemon.apply_submenu_highlight(&clients, Some(2), Some(3));
 
         assert_eq!(
@@ -1798,11 +1747,8 @@ mod daemon_test {
         clients.push(make_client_with_state(1, ClientState::Active));
         clients.push(make_client_with_state(2, ClientState::Active));
         clients.push(make_client_with_state(3, ClientState::Active));
-        // Submenu opened with the last client highlighted.
         clients.get(2).unwrap().highlight_sender.send_replace(true);
 
-        // The background monitor retains-out the last two clients
-        // while the submenu is open, leaving the highlighted PID stale.
         clients.retain(|client| return client.process_id == 1);
         assert_eq!(clients.len(), 1);
         let clients = Mutex::new(clients);

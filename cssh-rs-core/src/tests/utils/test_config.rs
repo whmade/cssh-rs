@@ -16,7 +16,6 @@ mod client_config_test {
     fn test_client_config_default() {
         let config = ClientConfig::default();
 
-        // Test that placeholder is present in arguments
         assert!(config.arguments.contains(&config.username_host_placeholder));
     }
 
@@ -48,15 +47,11 @@ mod client_config_test {
 
     #[test]
     fn test_client_config_default_disabled_console_color() {
-        // 4 (FOREGROUND_RED) + 2 (FOREGROUND_GREEN) + 1 (FOREGROUND_BLUE)
-        // + 128 (BACKGROUND_INTENSITY) = 135
         assert_eq!(ClientConfig::default().disabled_console_color, 135);
     }
 
     #[test]
     fn test_client_config_default_highlighted_console_color() {
-        // 4 (FOREGROUND_RED) + 2 (FOREGROUND_GREEN) + 1 (FOREGROUND_BLUE)
-        // + 8 (FOREGROUND_INTENSITY) + 16 (BACKGROUND_BLUE) = 31
         assert_eq!(ClientConfig::default().highlighted_console_color, 31);
     }
 
@@ -116,12 +111,12 @@ mod client_config_test {
         let default_config = ClientConfig::default();
 
         assert_eq!(client_config.ssh_config_path, "C:\\custom\\config");
-        assert_eq!(client_config.program, default_config.program); // Should use default
+        assert_eq!(client_config.program, default_config.program);
         assert_eq!(client_config.arguments, vec!["-X", "{{HOST}}"]);
         assert_eq!(
             client_config.username_host_placeholder,
             default_config.username_host_placeholder
-        ); // Should use default
+        );
         assert_eq!(client_config.disabled_console_color, 112);
         assert_eq!(
             client_config.highlighted_console_color,
@@ -196,7 +191,7 @@ mod daemon_config_test {
         let daemon_config = DaemonConfig {
             height: 300,
             aspect_ratio_adjustment: 0.5,
-            console_color: 15, // White on black
+            console_color: 15,
             submenu_edge_behavior: EdgeBehavior::Wrap,
         };
 
@@ -236,7 +231,7 @@ mod daemon_config_test {
         assert_eq!(
             daemon_config.aspect_ratio_adjustment,
             default_config.aspect_ratio_adjustment
-        ); // Should use default
+        );
         assert_eq!(daemon_config.console_color, 112);
         assert_eq!(
             daemon_config.submenu_edge_behavior,
@@ -444,10 +439,10 @@ mod config_test {
                 name: "partial".to_string(),
                 hosts: vec!["partial.com".to_string()],
             }]),
-            client: None, // Should use default
+            client: None,
             daemon: Some(DaemonConfigOpt {
                 height: Some(300),
-                aspect_ratio_adjustment: None, // Should use default
+                aspect_ratio_adjustment: None,
                 console_color: Some(112),
                 submenu_edge_behavior: None,
             }),
@@ -460,14 +455,12 @@ mod config_test {
         assert_eq!(config.clusters.len(), 1);
         assert_eq!(config.clusters[0].name, "partial");
 
-        // Client should be default
         assert_eq!(config.client.program, default_client.program);
         assert_eq!(
             config.client.ssh_config_path,
             default_client.ssh_config_path
         );
 
-        // Daemon should be partially custom, partially default
         assert_eq!(config.daemon.height, 300);
         assert_eq!(
             config.daemon.aspect_ratio_adjustment,
@@ -543,7 +536,6 @@ mod config_integration_test {
             },
         };
 
-        // Convert to optional and back
         let config_opt: ConfigOpt = ConfigOpt {
             clusters: Some(original.clusters.clone()),
             client: Some(ClientConfigOpt {
@@ -563,7 +555,6 @@ mod config_integration_test {
         };
         let roundtrip: Config = config_opt.into();
 
-        // Verify all fields are preserved
         assert_eq!(roundtrip.clusters.len(), original.clusters.len());
         for (i, cluster) in original.clusters.iter().enumerate() {
             assert_eq!(roundtrip.clusters[i].name, cluster.name);
@@ -630,7 +621,6 @@ mod config_integration_test {
             daemon: DaemonConfig::default(),
         };
 
-        // Verify special characters are preserved
         assert_eq!(config.clusters[0].name, "test-cluster_with.special@chars");
         assert!(config.clusters[0]
             .hosts

@@ -10,7 +10,6 @@ mod daemon_workspace_test {
     fn test_get_workspace_area() {
         let mut mock_windows_api = MockWindowsApi::new();
 
-        // Mock system metrics values
         let expected_width = 1920;
         let expected_height = 1080;
         let expected_x_fixed_frame = 3;
@@ -19,7 +18,6 @@ mod daemon_workspace_test {
         let expected_y_size_frame = 4;
         let daemon_console_height = 200;
 
-        // Set up mock expectations
         mock_windows_api
             .expect_get_system_metrics()
             .with(mockall::predicate::eq(SM_CXMAXIMIZED))
@@ -60,11 +58,11 @@ mod daemon_workspace_test {
 
         assert_eq!(workspace_area.x, 0);
         assert_eq!(workspace_area.y, 0);
-        assert_eq!(workspace_area.width, expected_width - 1); // Function subtracts 1
+        assert_eq!(workspace_area.width, expected_width - 1);
         assert_eq!(
             workspace_area.height,
             expected_height - 1 - daemon_console_height
-        ); // Function subtracts 1 and daemon height
+        );
         assert_eq!(workspace_area.x_fixed_frame, expected_x_fixed_frame);
         assert_eq!(workspace_area.y_fixed_frame, expected_y_fixed_frame);
         assert_eq!(workspace_area.x_size_frame, expected_x_size_frame);
