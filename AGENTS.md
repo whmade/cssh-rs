@@ -49,6 +49,7 @@ cargo lint                  # clippy (alias defined in .cargo/config.toml)
 cargo test                  # unit + integration tests
 cargo doc-tests             # documentation tests
 cargo xtask check-typography # ASCII-punctuation lint
+cargo xtask check-comments    # comment-ban ratchet
 ```
 
 Always run `cargo fmt`, `cargo lint`, and both test commands before considering any task complete.
@@ -178,30 +179,34 @@ pub fn get_console_window_handle(pid: u32) -> HWND { ... }
 pub fn get_console_window_handle(pid: u32) -> HWND { ... }
 ````
 
-### Inline comments
+### Comments
 
-Default to not writing inline commends.
-Add a `//` comment only for:
+Code comments are banned. `cargo xtask check-comments` enforces the ban
+in the pre-commit hook and CI: it counts `//` and `/* */` in Rust and
+JavaScript, `#` in Python, shell, YAML, TOML, Robot, `.gitignore` and
+`.gitattributes` files (shell in YAML `run:` blocks, JavaScript in
+`script:` blocks), and `rem` and `::` in batch files. Doc comments
+(`///`, `//!`, `/** */`), Python docstrings, `// SAFETY:` blocks, tool
+directives (`# noqa`, `# type: ignore`, `# shellcheck`, ...) and
+shebangs do not count.
 
-- Windows / platform quirks - cite the MS Learn URL or equivalent.
-- Non-obvious async ordering, race conditions, or shared-state invariants.
-- Magic numbers, protocol byte layout, named-pipe contracts.
-- `// SAFETY:` justifications for `unsafe` blocks.
+Carry the why in the code and its history instead:
 
-Never paraphrase the next line, narrate steps (`// Step 1: ...`,
-`// First, ... // Then, ...`), add banner dividers (`// ----- Helpers -----`),
-or commit commented-out code.
+- Names, types and small functions that state the intent.
+- A test that pins the behaviour a comment would have explained.
+- The commit message, for why a change was made.
+- An ADR in `docs/adr/`, for a cross-cutting, hard-to-reverse trade-off.
 
-```rust
-// GOOD - cites a platform quirk and explains the workaround.
-// conhost leaves the bottom row stale after a bulk attribute fill until
-// something forces a redraw; invalidate to force one.
-nudge_cursor(handle)?;
+The ban is a ratchet. `xtask/comment-baseline.toml` records how many
+comment lines each file may still hold; the check fails when a file holds
+more, and when it holds fewer so the baseline is stale. After deleting
+comments, run `cargo xtask check-comments --update-baseline`, which only
+ever lowers counts.
 
-// BAD - paraphrases the call.
-// Set the console title.
-set_console_title(handle, &title)?;
-```
+Adding a comment is the rare exception, for a local decision record - a
+platform quirk, an ordering invariant, a magic number - that a reader
+needs at that exact spot: raise the file's count in the baseline by hand
+and justify it in the commit message, so the reviewer signs it off.
 
 ## Development Patterns
 
@@ -298,5 +303,6 @@ running `/workflows:scrutinize` on them. Then confirm:
 3. Code is formatted (`cargo fmt`)
 4. No clippy warnings (`cargo lint`)
 5. No forbidden Unicode (`cargo xtask check-typography`)
-6. All interactions with external systems are mocked in tests
-7. Configuration changes maintain backwards compatibility
+6. No new comments, baseline current (`cargo xtask check-comments`)
+7. All interactions with external systems are mocked in tests
+8. Configuration changes maintain backwards compatibility
