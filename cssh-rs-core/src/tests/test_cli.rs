@@ -1,8 +1,3 @@
-// Note that only the debug option of the main command
-// is supported for all subcommands.
-// Other main command arguments/options are ignored if a subcommand
-// is given.
-// This is expected behavior from clap and we do not test for it.
 mod cli_args_test {
     use clap::Parser as _;
 
@@ -10,14 +5,12 @@ mod cli_args_test {
 
     #[test]
     fn test_parse_args() {
-        // Basic usage
         let args = Args::parse_from(vec!["executable_name", "host1", "host2", "cluster1"]);
         assert_eq!(args.command, None);
         assert_eq!(args.username, None);
         assert_eq!(args.port, None);
         assert_eq!(args.hosts, vec!["host1", "host2", "cluster1"]);
         assert!(!args.debug);
-        // With username
         let args = Args::parse_from(vec![
             "executable_name",
             "-u",
@@ -31,7 +24,6 @@ mod cli_args_test {
         assert_eq!(args.port, None);
         assert_eq!(args.hosts, vec!["host1", "host2", "cluster1"]);
         assert!(!args.debug);
-        // With username and debug
         let args = Args::parse_from(vec![
             "executable_name",
             "-u",
@@ -46,7 +38,6 @@ mod cli_args_test {
         assert_eq!(args.port, None);
         assert_eq!(args.hosts, vec!["host1", "host2", "cluster1"]);
         assert!(args.debug);
-        // With port
         let args = Args::parse_from(vec![
             "executable_name",
             "-p",
@@ -60,7 +51,6 @@ mod cli_args_test {
         assert_eq!(args.port, Some(2222));
         assert_eq!(args.hosts, vec!["host1", "host2", "cluster1"]);
         assert!(!args.debug);
-        // With username, port and debug
         let args = Args::parse_from(vec![
             "executable_name",
             "-u",
@@ -81,7 +71,6 @@ mod cli_args_test {
 
     #[test]
     fn test_parse_daemon_args() {
-        // Basic usage
         let args: Args = Args::parse_from(vec![
             "executable_name",
             "daemon",
@@ -93,7 +82,6 @@ mod cli_args_test {
         assert_eq!(args.username, None);
         assert_eq!(args.hosts, vec!["host1", "host2", "cluster1"]);
         assert!(!args.debug);
-        // With username
         let args = Args::parse_from(vec![
             "executable_name",
             "-u",
@@ -178,7 +166,6 @@ mod cli_args_test {
 
     #[test]
     fn test_parse_client_args() {
-        // Basic usage
         let args = Args::parse_from(vec!["executable_name", "client", "host1"]);
         assert_eq!(
             args.command,
@@ -190,7 +177,6 @@ mod cli_args_test {
         assert_eq!(args.username, None);
         assert_eq!(args.hosts, Vec::<String>::new());
         assert!(!args.debug);
-        // With username
         let args = Args::parse_from(vec!["executable_name", "-u", "username", "client", "host1"]);
         assert_eq!(
             args.command,
@@ -202,7 +188,6 @@ mod cli_args_test {
         assert_eq!(args.username, Some("username".to_string()));
         assert_eq!(args.hosts, Vec::<String>::new());
         assert!(!args.debug);
-        // With daemon channel
         let args = Args::parse_from(vec![
             "executable_name",
             "client",
@@ -231,7 +216,6 @@ mod show_interactive_prompt_test {
     fn test_show_interactive_prompt() {
         let mut mock_output = MockOutput::new();
 
-        // Set up expectations for all the output calls
         mock_output
             .expect_println()
             .with(eq("\n=== Interactive Mode ==="))
@@ -375,19 +359,15 @@ mod cli_main_test {
         mock_output: &mut MockOutput,
         launched_from_gui: bool,
     ) {
-        // Mock the is_launched_from_gui call
         mock_windows_api
             .expect_get_console_attached_process_count()
             .returning(move || {
                 if launched_from_gui {
-                    // Return 1 to simulate GUI launch
                     return 1;
                 } else {
-                    // Return any other number to simulate console launch
                     return 2;
                 }
             });
-        // Mock the set_process_dpi_awareness call
         mock_windows_api
             .expect_set_process_dpi_awareness()
             .returning(|_| {
@@ -396,7 +376,6 @@ mod cli_main_test {
                 ));
             });
 
-        // Expect DPI awareness error message to be written
         mock_output
             .expect_eprintln()
             .with(mockall::predicate::str::starts_with(
@@ -430,7 +409,6 @@ mod cli_main_test {
     #[tokio::test]
     async fn test_main_parametrized() {
         let test_cases = vec![
-            // main_with_hosts_success
             MainTestParams {
                 args: Args {
                     command: None,
@@ -445,7 +423,6 @@ mod cli_main_test {
                             _mock_output,
                             _mock_input,
                             _mock_args_command| {
-                    // Mock the create_process_with_args call that will be made by the main method
                     mock_windows_api
                         .expect_create_process_with_args()
                         .with(
@@ -470,7 +447,6 @@ mod cli_main_test {
                             });
                         });
 
-                    // Mock the get_window_handle_for_process call
                     mock_windows_api
                         .expect_get_window_handle_for_process()
                         .with(mockall::predicate::eq(1234u32))
@@ -493,7 +469,6 @@ mod cli_main_test {
                     );
                 },
             },
-            // main_with_empty_hosts_console_launch
             MainTestParams {
                 args: Args {
                     command: None,
@@ -508,14 +483,12 @@ mod cli_main_test {
                             _mock_output,
                             _mock_input,
                             mock_args_command| {
-                    // Set up mock for help printing in empty hosts cases
                     mock_args_command
                         .expect_print_help()
                         .times(1)
                         .returning(|| return Ok(()));
                 },
             },
-            // main_with_empty_hosts_gui_launch
             MainTestParams {
                 args: Args {
                     command: None,
@@ -532,7 +505,6 @@ mod cli_main_test {
                             mock_args_command| {
                     use mockall::predicate::eq;
 
-                    // Set up mock for help printing in empty hosts cases
                     mock_args_command
                         .expect_print_help()
                         .times(1)
@@ -590,7 +562,6 @@ mod cli_main_test {
             let mock_logger_initializer = MockLoggerInitializer::new();
             let mut mock_config_manager = MockConfigManager::new();
 
-            // Set up common mocks
             setup_common_windows_api_mocks(
                 &mut mock_windows_api,
                 &mut mock_output,
@@ -599,7 +570,6 @@ mod cli_main_test {
             setup_common_environment_mocks(&mut mock_environment);
             setup_common_config_manager_mocks(&mut mock_config_manager);
 
-            // Set up test-specific expectations
             (test_case.verify_fn)(
                 &mut mock,
                 &mut mock_windows_api,
@@ -688,17 +658,14 @@ mod cli_main_test {
         let mut mock_environment = MockEnvironment::new();
         let mut mock_config_manager = MockConfigManager::new();
 
-        // Set up Windows API mocks without the DPI error expectation
         mock_windows_api
             .expect_get_console_attached_process_count()
             .returning(|| return 2);
 
-        // Mock the set_process_dpi_awareness call to succeed for this test
         mock_windows_api
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks
         setup_common_environment_mocks(&mut mock_environment);
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
@@ -743,7 +710,6 @@ mod cli_main_test {
         let mut mock_environment = MockEnvironment::new();
         let mut mock_config_manager = MockConfigManager::new();
 
-        // Set up Windows API mocks without the DPI error expectation
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -753,12 +719,10 @@ mod cli_main_test {
             .expect_get_console_attached_process_count()
             .returning(|| return 2);
 
-        // Mock the set_process_dpi_awareness call to succeed for this test
         mock_windows_api
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks
         setup_common_environment_mocks(&mut mock_environment);
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
@@ -807,7 +771,6 @@ mod cli_main_test {
         let mut mock_config_manager = MockConfigManager::new();
         let mut mock_logger_initializer = MockLoggerInitializer::new();
 
-        // Set up Windows API mocks
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -821,11 +784,9 @@ mod cli_main_test {
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks
         setup_common_environment_mocks(&mut mock_environment);
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
-        // Set up logger initialization expectation
         mock_logger_initializer
             .expect_init_logger()
             .with(mockall::predicate::eq("cssh-rs_client_testhost"))
@@ -878,7 +839,6 @@ mod cli_main_test {
         let mut mock_config_manager = MockConfigManager::new();
         let mut mock_logger_initializer = MockLoggerInitializer::new();
 
-        // Set up Windows API mocks
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -892,11 +852,9 @@ mod cli_main_test {
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks
         setup_common_environment_mocks(&mut mock_environment);
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
-        // Set up logger initialization expectation
         mock_logger_initializer
             .expect_init_logger()
             .with(mockall::predicate::eq("cssh-rs_daemon"))
@@ -946,7 +904,6 @@ mod cli_main_test {
         let mut mock_environment = MockEnvironment::new();
         let mut mock_config_manager = MockConfigManager::new();
 
-        // Set up Windows API mocks
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -960,7 +917,6 @@ mod cli_main_test {
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks with errors
         mock_environment.expect_current_exe().returning(|| {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
@@ -968,7 +924,6 @@ mod cli_main_test {
             ));
         });
 
-        // Expect error message to be written
         mock_output
             .expect_eprintln()
             .with(mockall::predicate::eq("Failed to get executable directory"))
@@ -977,7 +932,6 @@ mod cli_main_test {
 
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
-        // Set up mock for help printing
         let mut mock_args_command = MockArgsCommand::new();
         mock_args_command
             .expect_print_help()
@@ -1017,7 +971,6 @@ mod cli_main_test {
         let mut mock_environment = MockEnvironment::new();
         let mut mock_config_manager = MockConfigManager::new();
 
-        // Set up Windows API mocks
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -1031,12 +984,10 @@ mod cli_main_test {
             .expect_set_process_dpi_awareness()
             .returning(|_| return Ok(()));
 
-        // Set up environment mocks - return a path with no parent
         mock_environment.expect_current_exe().returning(|| {
             return Ok(std::path::PathBuf::from("/"));
         });
 
-        // Expect error message to be written
         mock_output
             .expect_eprintln()
             .with(mockall::predicate::eq(
@@ -1047,7 +998,6 @@ mod cli_main_test {
 
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
-        // Set up mock for help printing
         let mut mock_args_command = MockArgsCommand::new();
         mock_args_command
             .expect_print_help()
@@ -1089,7 +1039,6 @@ mod cli_main_test {
         let mock_logger_initializer = MockLoggerInitializer::new();
         let mut mock_config_manager = MockConfigManager::new();
 
-        // Set up Windows API mocks to simulate GUI launch
         mock_windows_api.expect_get_stdout_handle().returning(|| {
             return Ok(windows::Win32::Foundation::HANDLE(
                 std::ptr::dangling_mut::<std::ffi::c_void>(),
@@ -1099,7 +1048,6 @@ mod cli_main_test {
             .expect_get_console_attached_process_count()
             .returning(|| return 1);
 
-        // Mock the set_process_dpi_awareness call
         mock_windows_api
             .expect_set_process_dpi_awareness()
             .returning(|_| {
@@ -1108,7 +1056,6 @@ mod cli_main_test {
                 ));
             });
 
-        // Expect DPI awareness error message to be written
         mock_output
             .expect_eprintln()
             .with(mockall::predicate::str::starts_with(
@@ -1117,17 +1064,14 @@ mod cli_main_test {
             .times(1)
             .returning(|_| {});
 
-        // Set up environment mocks
         setup_common_environment_mocks(&mut mock_environment);
         setup_common_config_manager_mocks(&mut mock_config_manager);
 
-        // Set up mock for help printing (called before interactive mode)
         mock_args_command
             .expect_print_help()
             .times(1)
             .returning(|| return Ok(()));
 
-        // Set up mocks for interactive mode - minimal setup to return early
         mock_output
             .expect_println()
             .with(mockall::predicate::eq("\n=== Interactive Mode ==="))
@@ -1159,7 +1103,6 @@ mod cli_main_test {
             .returning(|_| {});
         mock_output.expect_flush().times(1).returning(|| {});
 
-        // Set up input mock to return empty line (exit interactive mode)
         mock_input
             .expect_read_line()
             .times(1)
@@ -1292,7 +1235,6 @@ mod execute_parsed_command_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for main call
         mock_entrypoint
             .expect_main()
             .with(always(), always(), eq(config_path), always(), always())
@@ -1331,7 +1273,6 @@ mod execute_parsed_command_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectation that print_help will be called
         mock_args_command
             .expect_print_help()
             .times(1)
@@ -1376,14 +1317,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation
         mock_windows_api
             .expect_create_process_with_args()
             .with(
@@ -1409,7 +1348,6 @@ mod main_entrypoint_test {
                 });
             });
 
-        // Set up expectations for getting window handle
         mock_windows_api
             .expect_get_window_handle_for_process()
             .with(eq(1234u32))
@@ -1442,14 +1380,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation with debug flag
         mock_windows_api
             .expect_create_process_with_args()
             .with(
@@ -1475,7 +1411,6 @@ mod main_entrypoint_test {
                 });
             });
 
-        // Set up expectations for getting window handle
         mock_windows_api
             .expect_get_window_handle_for_process()
             .with(eq(2345u32))
@@ -1508,14 +1443,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation with username and port
         mock_windows_api
             .expect_create_process_with_args()
             .with(
@@ -1545,7 +1478,6 @@ mod main_entrypoint_test {
                 });
             });
 
-        // Set up expectations for getting window handle
         mock_windows_api
             .expect_get_window_handle_for_process()
             .with(eq(3456u32))
@@ -1578,14 +1510,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation with all options
         mock_windows_api
             .expect_create_process_with_args()
             .with(
@@ -1617,7 +1547,6 @@ mod main_entrypoint_test {
                 });
             });
 
-        // Set up expectations for getting window handle
         mock_windows_api
             .expect_get_window_handle_for_process()
             .with(eq(4567u32))
@@ -1650,14 +1579,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation with just daemon command
         let mut mock_windows_api = mock_windows_api;
         mock_windows_api
             .expect_create_process_with_args()
@@ -1680,7 +1607,6 @@ mod main_entrypoint_test {
                 });
             });
 
-        // Set up expectations for getting window handle
         mock_windows_api
             .expect_get_window_handle_for_process()
             .with(eq(5678u32))
@@ -1714,7 +1640,6 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage failure
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
@@ -1752,14 +1677,12 @@ mod main_entrypoint_test {
         let config = Config::default();
         let config_path = "test-config.toml";
 
-        // Set up expectations for config storage
         mock_config_manager
             .expect_store_config()
             .with(eq(config_path), always())
             .times(1)
             .returning(|_, _| return Ok(()));
 
-        // Set up expectations for process creation failure
         mock_windows_api
             .expect_create_process_with_args()
             .with(
@@ -1805,19 +1728,15 @@ mod interactive_mode_test {
     fn test_handle_special_commands() {
         let mut mock_args_command = MockArgsCommand::new();
 
-        // Set up expectations for help commands
         mock_args_command
             .expect_print_help()
             .times(2)
             .returning(|| return Ok(()));
 
-        // Test --help command
         assert!(handle_special_commands("--help", &mock_args_command));
 
-        // Test -h command
         assert!(handle_special_commands("-h", &mock_args_command));
 
-        // Test non-special commands (these don't need mock expectations)
         let mock_args_command2 = MockArgsCommand::new();
         assert!(!handle_special_commands("host1 host2", &mock_args_command2));
         assert!(!handle_special_commands(
@@ -1851,7 +1770,6 @@ mod interactive_mode_test {
         let mut mock_output = MockOutput::new();
         let mut mock_input = MockInput::new();
 
-        // Two iterations: the rejected subcommand, then the empty exit line.
         mock_output
             .expect_println()
             .with(eq("\n=== Interactive Mode ==="))
@@ -1923,7 +1841,6 @@ mod interactive_mode_test {
         let mut mock_output = MockOutput::new();
         let mut mock_input = MockInput::new();
 
-        // Set up expectations for interactive prompt display (two iterations - one for help, one for exit)
         mock_output
             .expect_println()
             .with(eq("\n=== Interactive Mode ==="))
@@ -1953,13 +1870,11 @@ mod interactive_mode_test {
             .returning(|_| {});
         mock_output.expect_flush().times(2).returning(|| {});
 
-        // Set up expectation for help command handling
         mock_args_command
             .expect_print_help()
             .times(1)
             .returning(|| return Ok(()));
 
-        // Set up input expectations - first help command, then empty line to exit
         mock_input
             .expect_read_line()
             .times(1)
@@ -1994,7 +1909,6 @@ mod interactive_mode_test {
         let mut mock_output = MockOutput::new();
         let mut mock_input = MockInput::new();
 
-        // Set up expectations for interactive prompt display (two iterations)
         mock_output
             .expect_println()
             .with(eq("\n=== Interactive Mode ==="))
@@ -2024,14 +1938,12 @@ mod interactive_mode_test {
             .returning(|_| {});
         mock_output.expect_flush().times(2).returning(|| {});
 
-        // Set up expectation that main will be called via execute_parsed_command
         mock_entrypoint
             .expect_main()
             .with(always(), always(), eq(config_path), always(), always())
             .times(1)
             .returning(|_: &MockWindowsApi, _: &MockConfigManager, _, _, _| {});
 
-        // Set up input expectations - first main command with hosts, then exit
         mock_input
             .expect_read_line()
             .times(1)
@@ -2066,7 +1978,6 @@ mod interactive_mode_test {
         let mut mock_output = MockOutput::new();
         let mut mock_input = MockInput::new();
 
-        // Set up expectations for interactive prompt display (three iterations - parse error, input error, exit)
         mock_output
             .expect_println()
             .with(eq("\n=== Interactive Mode ==="))
@@ -2096,21 +2007,18 @@ mod interactive_mode_test {
             .returning(|_| {});
         mock_output.expect_flush().times(3).returning(|| {});
 
-        // Expect error message for invalid arguments
         mock_output
             .expect_eprintln()
             .with(str::starts_with("\nError parsing arguments:"))
             .times(1)
             .returning(|_| {});
 
-        // Expect error message for input reading error
         mock_output
             .expect_eprintln()
             .with(str::starts_with("Error reading input:"))
             .times(1)
             .returning(|_| {});
 
-        // Set up input expectations - first invalid input, then input error, then exit
         mock_input
             .expect_read_line()
             .times(1)
@@ -2180,7 +2088,6 @@ mod generate_config_test {
             None,
         );
 
-        // -F prefix, then the override written verbatim (placeholder not re-added).
         assert_eq!(
             config.client.arguments,
             vec![
@@ -2204,7 +2111,6 @@ mod generate_config_test {
         let config =
             build_generate_config(vec!["h".to_string()], "default", None, None, vec![], None);
 
-        // An unset --program keeps the ClientConfig default.
         assert_eq!(config.client.program, default_client.program);
         assert_eq!(
             config.client.disabled_console_color,
@@ -2214,7 +2120,6 @@ mod generate_config_test {
             config.client.highlighted_console_color,
             default_client.highlighted_console_color
         );
-        // An unset --daemon-console-color keeps the DaemonConfig default.
         assert_eq!(config.daemon.console_color, default_daemon.console_color);
     }
 
