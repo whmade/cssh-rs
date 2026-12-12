@@ -208,6 +208,9 @@ platform quirk, an ordering invariant, a magic number - that a reader
 needs at that exact spot: raise the file's count in the baseline by hand
 and justify it in the commit message, so the reviewer signs it off.
 
+`/delete-comment` (`.claude/skills/delete-comment/`) reviews the
+remaining comments and deletes those that do not earn their place.
+
 ## Development Patterns
 
 ### RAII Resource Management
