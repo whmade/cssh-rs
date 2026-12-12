@@ -56,8 +56,6 @@ fn test_partial_trailing_frame_returned_as_remainder() {
     assert!(decoded.messages.is_empty());
     assert_eq!(decoded.remainder.as_slice(), &full[..split_at]);
 
-    // Concatenating the remainder with the rest yields the original frame and
-    // parses cleanly, mirroring a client's read loop across reads.
     let mut next = decoded.remainder;
     next.extend_from_slice(&full[split_at..]);
     let decoded = decode_frames::<DaemonToClient>(next, DEFAULT_MAX_FRAME_LEN).expect("decode");
@@ -86,8 +84,6 @@ fn test_encode_rejects_oversized_body() {
 
 #[test]
 fn test_encode_accepts_larger_body_under_a_higher_limit() {
-    // The same payload that overflows the default limit fits when the caller
-    // raises the negotiated limit, confirming the cap is per-call.
     let payload = DaemonToClient::Input {
         event: InputEvent::Raw {
             bytes: vec![0u8; DEFAULT_MAX_FRAME_LEN as usize],
@@ -101,8 +97,6 @@ fn test_encode_accepts_larger_body_under_a_higher_limit() {
 
 #[test]
 fn test_unknown_unit_message_decodes_to_unknown_variant() {
-    // An unknown tag with no content maps to the unit `Unknown` variant via
-    // `#[serde(other)]`, so it is delivered as a real message.
     #[derive(serde_derive::Serialize)]
     struct BogusUnit {
         t: &'static str,
@@ -123,10 +117,6 @@ struct BogusData {
 
 #[test]
 fn test_unknown_data_carrying_message_is_skipped_daemon_catalog() {
-    // An unknown data-carrying message cannot fold into the unit `Unknown`
-    // variant, so the length-delimited frame is skipped and counted; a
-    // following known frame still decodes. This is the forward-compat
-    // guarantee: unknown messages never crash the stream.
     let mut buf = encode_frame(
         &BogusData {
             t: "teleport",

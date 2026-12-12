@@ -23,19 +23,9 @@ const EXPECTED_INPUT_RECORD_0: INPUT_RECORD_0 = INPUT_RECORD_0 {
     KeyEvent: EXPECTED_KEY_EVENT_RECORD,
 };
 
-const EXPECTED_KEY_EVENT_RECORD_0_SEQUENCE: [u8; 2] = [
-    // UnicodeChar as u16 LE (2 bytes)
-    61, 0,
-];
-const EXPECTED_KEY_EVENT_RECORD_SEQUENCE: [u8; SERIALIZED_INPUT_RECORD_0_LENGTH] = [
-    // bKeyDown (1 byte)
-    1, // wRepeatCount (2 bytes LE)
-    61, 0, // wVirtualKeyCode (2 bytes LE)
-    61, 0, // wVirtualScanCode (2 bytes LE)
-    61, 0, // uChar (2 bytes LE)
-    61, 0, // dwControlKeyState (4 bytes LE)
-    61, 0, 0, 0,
-];
+const EXPECTED_KEY_EVENT_RECORD_0_SEQUENCE: [u8; 2] = [61, 0];
+const EXPECTED_KEY_EVENT_RECORD_SEQUENCE: [u8; SERIALIZED_INPUT_RECORD_0_LENGTH] =
+    [1, 61, 0, 61, 0, 61, 0, 61, 0, 61, 0, 0, 0];
 const EXPECTED_INPUT_RECORD_0_SEQUENCE: [u8; SERIALIZED_INPUT_RECORD_0_LENGTH] =
     EXPECTED_KEY_EVENT_RECORD_SEQUENCE;
 
@@ -372,14 +362,11 @@ mod framed_message_test {
         let full = serialize_daemon_to_client_message(&DaemonToClientMessage::InputRecord(
             EXPECTED_INPUT_RECORD_0,
         ));
-        // Truncate the trailing frame mid-payload to simulate a split read.
         let split_at = full.len() - 3;
         let (messages, remainder) = parse_daemon_to_client_messages(&full[..split_at]);
         assert!(messages.is_empty());
         assert_eq!(remainder.as_slice(), &full[..split_at]);
 
-        // Concatenating the remainder with the rest yields the original bytes
-        // and parses cleanly, mirroring the client's read loop.
         let mut next = remainder;
         next.extend_from_slice(&full[split_at..]);
         let (messages, remainder) = parse_daemon_to_client_messages(&next);

@@ -159,7 +159,6 @@ pub fn decode_frames<T: DeserializeOwned>(
         let body_start = pos + LENGTH_PREFIX_LEN;
         let body_end = body_start + len as usize;
         if body_end > buffer.len() {
-            // The trailing frame is incomplete; hand it back as remainder.
             break;
         }
         match ciborium::de::from_reader(&buffer[body_start..body_end]) {

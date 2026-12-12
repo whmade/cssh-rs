@@ -25,8 +25,6 @@ fn test_hello_round_trip() {
 
 #[test]
 fn test_hello_defaults_max_frame_len_when_absent() {
-    // A peer that predates the field omits it; the decoder fills in the
-    // default rather than failing.
     #[derive(serde_derive::Serialize)]
     struct OldHello {
         protocol_version: ProtocolVersion,
