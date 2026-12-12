@@ -1789,9 +1789,6 @@ async fn named_pipe_server_routine(
                 let broadcast = match recv_result {
                     Ok(val) => val,
                     Err(RecvError::Lagged(skipped)) => {
-                        // Slow consumers (typically disabled clients) drop
-                        // frames rather than kill the routine; debug-level
-                        // because this can fire repeatedly under load.
                         debug!(
                             "Named pipe server routine lagged behind broadcast channel - dropping {} frame(s)",
                             skipped
