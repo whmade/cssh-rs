@@ -36,8 +36,6 @@ DEFAULT_FPS = 10
 # Absorbs the tiler's deliberate 1px repaint nudge when clustering cells.
 _GRID_CLUSTER_TOLERANCE_PX = 10
 
-# Two prod and two dev hosts. The second dev host joins live via control mode,
-# and only the first dev host ships the README the demo propagates to the rest.
 HOSTS = ("hosta.prod", "hostb.prod", "hosta.dev", "hostb.dev")
 LATE_HOST = "hostb.dev"
 INITIAL_HOSTS = tuple(host for host in HOSTS if host != LATE_HOST)
@@ -57,10 +55,8 @@ DAEMON_CONSOLE_COLOR = 200
 _CONNECT_TIMEOUT_SECONDS = 30.0
 _WINDOW_TIMEOUT_SECONDS = 20.0
 _POLL_INTERVAL_SECONDS = 0.5
-# Per-character typing; discrete keys pause longer so the overlay is readable.
 _TYPING_INTERVAL_SECONDS = 0.05
 _KEY_INTERVAL_SECONDS = 0.2
-# Linger on the control-mode menu before the action key, as a human would.
 _CONTROL_MODE_PAUSE_SECONDS = 0.7
 
 

@@ -62,8 +62,6 @@ def test_start_demo_bails_on_bad_precondition(
     monkeypatch.setattr("cssh_rs_demo.recorder.platform.system", lambda: system)
     recorder, _ = _recorder()
 
-    # On Linux the guard fires before the binary is checked; on Windows the
-    # missing binary is what trips it.
     with pytest.raises(DemoError, match=match):
         recorder.start_demo(str(tmp_path / "missing.exe"), "out")
 
@@ -167,7 +165,7 @@ def test_edit_readme_opens_vim_then_pastes(monkeypatch: pytest.MonkeyPatch) -> N
     expected = (
         [call.type_text(char) for char in "vim README"]
         + [call.press_key("enter"), call.press_key("i")]
-        + [call.type_text("PASTED", label="PASTE")]  # the paste, typed at once
+        + [call.type_text("PASTED", label="PASTE")]
         + [call.press_key("esc")]
         + [call.type_text(char) for char in ":wq"]
         + [call.press_key("enter")]
@@ -207,7 +205,6 @@ def test_disable_client_finds_the_alias_cell_and_navigates_to_it(
 ) -> None:
     monkeypatch.setattr("cssh_rs_demo.recorder.time.sleep", lambda _s: None)
     recorder, mocks = _recorder()
-    # 2x2 grid with hosta.dev bottom-left: one Down reaches it from the top-left.
     mocks["focus"].window_boxes.return_value = [
         _client_box("hosta.prod", 0, 0),
         _client_box("hostb.prod", 100, 0),
@@ -231,7 +228,6 @@ def test_disable_client_finds_the_alias_cell_and_navigates_to_it(
     ("boxes", "expected"),
     [
         (
-            # 2x2 grid: hosta.dev bottom-left.
             [
                 _client_box("hosta.prod", 0, 0),
                 _client_box("hostb.prod", 100, 0),
@@ -241,7 +237,6 @@ def test_disable_client_finds_the_alias_cell_and_navigates_to_it(
             ["down"],
         ),
         (
-            # Single column: hosta.dev is the third row down.
             [
                 _client_box("hosta.prod", 0, 0),
                 _client_box("hostb.prod", 0, 100),
@@ -251,7 +246,6 @@ def test_disable_client_finds_the_alias_cell_and_navigates_to_it(
             ["down", "down"],
         ),
         (
-            # Single row: hosta.dev is the third column across.
             [
                 _client_box("hosta.prod", 0, 0),
                 _client_box("hostb.prod", 100, 0),
@@ -261,7 +255,6 @@ def test_disable_client_finds_the_alias_cell_and_navigates_to_it(
             ["right", "right"],
         ),
         (
-            # 3 columns: hosta.dev top-right, hostb.dev the stretched last row.
             [
                 _client_box("hosta.prod", 0, 0),
                 _client_box("hostb.prod", 100, 0),
@@ -282,7 +275,6 @@ def test_disable_moves_tolerates_a_pixel_nudge_in_the_row() -> None:
     boxes = [
         _client_box("hosta.prod", 0, 0),
         _client_box("hostb.prod", 100, 0),
-        # The tiler's 1px repaint nudge must not split hosta.dev into its own row.
         _client_box("hosta.dev", 1, 101),
         _client_box("hostb.dev", 100, 100),
     ]
@@ -302,7 +294,6 @@ def test_add_host_types_the_alias_then_waits_for_its_session(
 ) -> None:
     monkeypatch.setattr("cssh_rs_demo.recorder.time.sleep", lambda _s: None)
     recorder, mocks = _recorder()
-    # One more session appears after the host is added.
     mocks["sshd"].count_connected_markers.side_effect = [3, 4]
 
     recorder.add_host("hostb.dev")
@@ -311,7 +302,6 @@ def test_add_host_types_the_alias_then_waits_for_its_session(
         [call.send_hotkey("ctrl", "a"), call.press_key("c")]
         + [call.type_text(char) for char in "hostb.dev"]
         + [call.press_key("enter")]
-        # A one-byte Backspace, kept off the overlay, absorbs conhost's post-resize swallow.
         + [call.press_key("backspace", label=None)]
     )
     assert mocks["keystrokes"].method_calls == expected
