@@ -15,11 +15,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    # subprocess.run-compatible callable: (argv, **kwargs) -> CompletedProcess.
     Runner = Callable[..., subprocess.CompletedProcess[str]]
 
 
-# A terminal screencast needs few colours, so a capped palette shrinks the GIF.
 _MAX_COLORS = 128
 # gifsicle lossy level; higher is smaller, 80 keeps the console text legible.
 _GIFSICLE_LOSSY = 80
