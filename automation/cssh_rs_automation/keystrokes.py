@@ -21,14 +21,11 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 
-# INPUT type and KEYBDINPUT flags, from
-# https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput
 _INPUT_KEYBOARD = 1
 _KEYEVENTF_EXTENDEDKEY = 0x0001
 _KEYEVENTF_KEYUP = 0x0002
 _KEYEVENTF_SCANCODE = 0x0008
 
-# https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-mapvirtualkeyexw
 _MAPVK_VSC_TO_VK_EX = 3
 # Without this flag ToUnicodeEx stores a dead key, which then combines with the
 # next key it translates (Windows 10 version 1607 and later):
@@ -40,7 +37,6 @@ class _Default:
     """Type of the ``DEFAULT_LABEL`` sentinel."""
 
 
-# Default ``label``: show the overlay for whatever was typed or pressed.
 DEFAULT_LABEL = _Default()
 
 
@@ -51,8 +47,6 @@ class KeystrokesError(RuntimeError):
 class KeysStuckError(KeystrokesError):
     """Raised when keys a keystroke keyword pressed cannot be released."""
 
-    # Robot Framework stops the whole run on an exception with this attribute:
-    # https://robotframework.org/robotframework/latest/RobotFrameworkUserGuide.html#stopping-test-execution
     ROBOT_EXIT_ON_FAILURE = True
 
 
@@ -84,7 +78,6 @@ class Keystrokes:
             try:
                 listener(label, kind)
             except Exception as exc:
-                # Broad by design: a listener must never break input delivery.
                 LOGGER.warning("key listener failed for %r: %s", label, exc)
 
     def _notify_label(
@@ -352,7 +345,6 @@ def _user32() -> Any:
 
     import ctypes
 
-    # ctypes.WinDLL exists only in the Windows typeshed stub; guarded above.
     return ctypes.WinDLL("user32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
 
 

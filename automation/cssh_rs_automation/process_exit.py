@@ -12,13 +12,9 @@ LOGGER = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT_SECONDS = 10.0
 
-# OpenProcess access rights to wait on a process and read its exit code:
-# https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights
 _SYNCHRONIZE = 0x00100000
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x00001000
 
-# WaitForSingleObject return values and its INFINITE timeout:
-# https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject
 _WAIT_OBJECT_0 = 0x00000000
 _WAIT_TIMEOUT = 0x00000102
 _INFINITE = 0xFFFFFFFF
@@ -108,7 +104,6 @@ def _kernel32() -> Any:
     import ctypes
     from ctypes import wintypes
 
-    # ctypes.WinDLL exists only in the Windows typeshed stub; guarded above.
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # pyrefly: ignore[missing-attribute]
     kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel32.OpenProcess.restype = wintypes.HANDLE

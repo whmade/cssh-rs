@@ -202,7 +202,6 @@ def test_render_ssh_config_one_block_per_alias(tmp_path: Path) -> None:
     assert config.count("Port 2222\n") == 2
     assert config.count("User tester\n") == 2
     assert "IdentitiesOnly yes\n" in config
-    # Force a PTY (as in real use) so a relayed Ctrl+C forwards to the remote.
     assert config.count("RequestTTY force\n") == 2
 
 

@@ -28,14 +28,11 @@ Rapidly Refocusing The Daemon Raises Every Client
     ...                speed, and begin only once every client has fully connected.
     Assert Daemon Window Appears
     Assert Client Window Appears For Each Host
-    # Switch only after every client has connected, not merely once its window appeared.
     Assert All Ssh Connections Established
     Start Other Window
     FOR    ${switch}    IN RANGE    ${FOCUS_SWITCHES}
-        # Pace at human speed; back-to-back machine-fast switches never happen in real use.
         Sleep    ${FOCUS_DWELL}
         Focus Window    ${OTHER_WINDOW_TITLE}    substring
-        # Pace at human speed; back-to-back machine-fast switches never happen in real use.
         Sleep    ${FOCUS_DWELL}
         Focus Window    ${DAEMON_TITLE}
     END

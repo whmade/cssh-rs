@@ -88,7 +88,6 @@ def test_raw_input_reads_a_console_as_raw_vt_input(
 
     _run_echoing(monkeypatch, marker, b"\x1b\xe2\x82\xac\x00\x1c\r", "--raw-input")
 
-    # ENABLE_VIRTUAL_TERMINAL_INPUT alone.
     assert modes == [0x0200]
     assert marker.read_bytes() == b"\x1b\xe2\x82\xac\x00\x1c\r"
 

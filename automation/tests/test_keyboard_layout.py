@@ -17,8 +17,6 @@ from cssh_rs_automation.keyboard_layout import KeyboardLayout, KeyboardLayoutErr
 
 _DAEMON = "cssh-rs daemon"
 _DAEMON_HWND = 0x1234
-# Input locale identifiers as LoadKeyboardLayout returns them: the low word is
-# the language (0x0409 US English, 0x0809 UK English, 0x0407 German).
 _US = 0x04090409
 _UK = 0x08090809
 _DE = 0x04070407
@@ -121,7 +119,6 @@ def test_switch_asks_the_window_for_the_layout_and_waits_until_it_has_it(
 
 
 def test_switch_rejects_a_layout_loaded_for_another_language(keyboard: _FakeKeyboard) -> None:
-    # LoadKeyboardLayout returns the system default layout when it has no match.
     keyboard.loadable["00000809"] = _US
 
     with pytest.raises(KeyboardLayoutError, match=r"00000809 loaded as 0x04090409"):
