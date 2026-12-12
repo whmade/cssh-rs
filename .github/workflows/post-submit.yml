@@ -1,10 +1,3 @@
-#
-#   cssh-rs Post-Submit CI
-#
-# Runs on `main` and `*-maintenance` branches after merges with full
-# coverage collection. For pull requests, see pre-submit.yml which
-# includes coverage reporting. Uses the shared CI workflow.
-#
 # Triggered by the `push` that lands on the target branch. This covers
 # both human merges and Dependabot auto-merges: the auto-merge workflow
 # enables `--auto` with a personal access token (not the default
@@ -27,27 +20,19 @@ on:
 
 permissions:
   contents: read
-  # `actions: write` for the shared CI workflow's caches
-  # (`actions/cache@v5`, `Swatinem/rust-cache@v2`) and artifact
-  # upload/download.
   actions: write
 
 jobs:
-  # Compile both toolchains once; `ci` and `e2e` restore these warm caches.
   build:
     uses: ./.github/workflows/_build.yml
     with:
       ref: ${{ github.sha }}
 
-  # No build artifacts needed, so this runs concurrently with `build`.
   checks-standalone:
     uses: ./.github/workflows/_checks-standalone.yml
     with:
       ref: ${{ github.sha }}
 
-  # Build-dependent checks and the E2E suite run in parallel once `build` is
-  # done, each reusing its warm caches. `coverage-report` needs only `ci`, so
-  # it no longer waits on the E2E suite.
   ci:
     needs: build
     uses: ./.github/workflows/_shared-ci.yml

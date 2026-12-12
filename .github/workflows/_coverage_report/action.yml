@@ -1,6 +1,3 @@
-#
-#   cssh-rs coverage-report
-#
 # Based on https://github.com/insightsengineering/coverage-action
 # but simplified to only generate the coverage report without
 # attempting to create diffs or pushing things.
@@ -63,11 +60,9 @@ runs:
         mkdir -p coverage-action
         cp ${{ inputs.path }} coverage-action/
 
-        # Generate markdown output for summary
         pycobertura show --format markdown ${{ inputs.path }} --output .coverage-output
         pycobertura show --format github-annotation ${{ inputs.path }}
 
-        # Extract total coverage percentage from XML directly
         total_coverage=$(python3 -c '
         import xml.etree.ElementTree as ET
         tree = ET.parse("${{ inputs.path }}")
@@ -78,7 +73,6 @@ runs:
         ')
         echo "percentage=$total_coverage" >> $GITHUB_OUTPUT
 
-        # Output summary
         EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
         echo "summary<<$EOF" >> $GITHUB_OUTPUT
         echo "$(cat .coverage-output)" >> $GITHUB_OUTPUT

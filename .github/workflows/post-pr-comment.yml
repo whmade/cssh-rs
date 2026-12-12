@@ -1,13 +1,3 @@
-#
-#   Post PR Comment Dispatch
-#
-# Dispatches comment artifacts to `_post-comment.yml` after a producing
-# workflow completes. Same-repo Pre-Submit CI runs post their coverage and
-# diff-cover comments in-run (see pre-submit.yml) so they need not wait on the
-# E2E suite; those two artifacts are dispatched here only for fork PRs, whose
-# in-run token is read-only. The news-fragment comment is always dispatched
-# here; the demo preview posts its own comment (see record-demo-command.yml).
-
 name: Post PR Comment
 
 on:

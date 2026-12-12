@@ -1,9 +1,3 @@
-#
-#   News Fragment Check
-#
-# Ensures PRs either include news fragments or explicitly acknowledge they don't need them.
-# Runs on PR events and label changes; skipped for Dependabot PRs.
-
 name: News Fragment Check
 
 on:
@@ -80,7 +74,6 @@ jobs:
             exit 0
           fi
 
-          # No news fragment and no acknowledgment
           echo "❌ No news fragment found and no acknowledgment label present"
           echo "status=failed" >> $GITHUB_OUTPUT
 

@@ -1,6 +1,3 @@
-#
-#   Post PR Comment
-#
 # Reusable workflow that downloads a comment artifact and posts it as a
 # sticky PR comment. Two callers:
 #

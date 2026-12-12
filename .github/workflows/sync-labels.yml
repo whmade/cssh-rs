@@ -1,9 +1,3 @@
-#
-#   Sync Labels
-#
-# Synchronizes repository labels with the labels.yml configuration file.
-# Runs on pushes to main that modify the labels configuration.
-
 name: Sync Labels
 
 on:

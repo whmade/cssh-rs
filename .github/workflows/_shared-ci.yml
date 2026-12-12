@@ -1,20 +1,3 @@
-#
-#   cssh-rs Shared CI Logic
-#
-# Reusable workflow holding the CI jobs that consume compiled Rust
-# artifacts: clippy, the coverage test run, doc-tests, and the xtask
-# checks. Callers invoke `_build.yml` first and gate this on it with
-# `needs: build`, so every job restores the warm exact-sha cache that
-# build-stable / build-nightly saved instead of recompiling. Checks that
-# need no build artifacts live in `_checks-standalone.yml`; the E2E suite
-# lives in `_e2e.yml`.
-#
-# The tests job reuses build-nightly's instrumented binaries via the
-# nightly target cache; it reinstalls the nightly toolchain and llvm-cov
-# because those live on the runner, not in the cache. On an exact-sha cache hit
-# it ages the checked-out source below the restored artifacts so cargo reuses
-# those binaries instead of recompiling our crates.
-
 name: Shared CI Logic
 
 on:
@@ -134,8 +117,6 @@ jobs:
           if ($htmlExit -ne 0) { exit $htmlExit }
 
       - name: Upload Coverage XML Data
-        # Run even if tests failed so downstream coverage consumers still
-        # get a partial report for the test binaries that did finish.
         if: always()
         uses: &upload-artifact-action actions/upload-artifact@v7
         with:

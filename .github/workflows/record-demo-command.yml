@@ -1,9 +1,3 @@
-#
-#   Record Demo Command
-#
-# On-demand demo-GIF preview: a maintainer comments `/record-demo`, this records
-# the demo from the PR head and posts the GIF in a sticky comment.
-#
 # SECURITY: the `record` job builds and runs untrusted PR-head code; the
 # maintainer gate, token isolation, and SHA pinning below exist to contain it.
 
@@ -13,7 +7,6 @@ on:
   issue_comment:
     types: [created]
 
-# Deny by default; each job grants only what it needs.
 permissions: {}
 
 jobs:
@@ -101,7 +94,6 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # Parallel to the slow `record` job, so the comment appears immediately.
       - name: Post the in-progress comment
         uses: marocchino/sticky-pull-request-comment@v3.0.5
         with:
@@ -141,7 +133,6 @@ jobs:
         with:
           python-version: ${{ steps.python.outputs.version }}
 
-      # The runner ships the OpenSSH client but not the server the demo needs.
       - name: Enable OpenSSH server
         shell: pwsh
         run: Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
@@ -152,7 +143,6 @@ jobs:
       - name: Set up the demo desktop
         uses: ./.github/actions/demo-setup
 
-      # Builds cssh-rs, installs the automation and demo packages, drives robot.
       - name: Record the demo GIF
         run: cargo xtask record-demo
 
@@ -173,7 +163,6 @@ jobs:
           path: target/demo/cssh-rs.gif
           retention-days: 7
 
-      # always(): undo the desktop setup even when recording failed above.
       - name: Tear down the demo desktop
         if: always()
         uses: ./.github/actions/demo-teardown
@@ -202,8 +191,6 @@ jobs:
             const result = process.env.RECORD_RESULT;
             let body;
             if (result === 'success') {
-              // Resolve the artifact id so the link points at the zip, not the
-              // run page. Trusted API call; reads no record-job output.
               const { data } = await github.rest.actions.listWorkflowRunArtifacts({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
