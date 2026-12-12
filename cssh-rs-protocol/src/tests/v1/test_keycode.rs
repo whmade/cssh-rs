@@ -55,7 +55,6 @@ fn test_modifiers_encode_as_bare_integer() {
 
     let mut buf = Vec::new();
     ciborium::ser::into_writer(&combined, &mut buf).expect("encode");
-    // A CBOR unsigned integer 3 is a single byte 0x03.
     assert_eq!(buf, vec![0x03]);
 }
 
