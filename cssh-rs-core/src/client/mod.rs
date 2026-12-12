@@ -144,11 +144,9 @@ fn paint_console_color(
     base: Option<&ConsolePaletteSnapshot>,
     last: &mut Option<ConsolePaint>,
 ) {
-    // An unchanged repaint still costs a conhost LPC roundtrip and a WM_PAINT.
     if *last == Some(target) {
         return;
     }
-    // No captured palette (unreadable at startup) degrades every paint to a no-op.
     let Some(base) = base else {
         return;
     };
@@ -219,7 +217,6 @@ fn build_ssh_arguments(
         &username_host,
     );
 
-    // Add port arguments if port was specified
     if let Some(port) = port {
         arguments.push("-p".to_string());
         arguments.push(port.to_string());
@@ -597,15 +594,12 @@ async fn run_visuals_loop(
     };
     let mut prev_state = *state_receiver.borrow_and_update();
     let mut prev_highlight = *highlight_receiver.borrow_and_update();
-    // The console shows its pristine palette at startup, so the initial paint is
-    // a no-op restore rather than an unknown state.
     let mut last_painted: Option<ConsolePaint> = Some(ConsolePaint::Restore);
     let mut flash_until: Option<tokio::time::Instant> = None;
 
     paint_steady(api, prev_state, prev_highlight, &palette, &mut last_painted);
 
     loop {
-        // Independent watch channels: `state_receiver` and `highlight_receiver` may be observed out of send-order, so the flash branch can fire (or not) on stale `prev_highlight`.
         tokio::select! {
             state_changed = state_receiver.changed() => {
                 if state_changed.is_err() {
@@ -748,8 +742,6 @@ pub async fn main<A: WindowsApi + Clone + 'static>(
         CONSOLE_CHARACTER_ATTRIBUTES(config.highlighted_console_color),
     );
 
-    // The title and visuals tasks are infinite by construction; if either
-    // ever completes, that is a logic bug, not a shutdown path.
     tokio::select! {
         _ = control_task => {}
         _ = title_task => {
