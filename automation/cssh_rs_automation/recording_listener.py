@@ -68,7 +68,6 @@ class RecordingListener:
                 self._wired_keystrokes.add(id(instance))
                 instance.add_key_listener(self._keycast.record)
         except Exception as exc:
-            # Broad by design: overlay wiring must never abort a suite.
             LOGGER.warning("could not wire keycast overlay: %s", exc)
 
     def start_suite(self, data: RunningSuite, _result: ResultSuite) -> None:
@@ -85,7 +84,6 @@ class RecordingListener:
         try:
             self._recorder.start_recording(data.name, self._output_dir)
         except Exception as exc:
-            # Broad by design: recording is best-effort and must never fail a suite.
             LOGGER.warning("could not start recording for %s: %s", data.name, exc)
 
     def start_test(self, data: RunningTest, _result: ResultTest) -> None:
@@ -99,7 +97,6 @@ class RecordingListener:
             self._recorder.show_banner(data.name, self._banner_seconds)
             time.sleep(self._banner_seconds)
         except Exception as exc:
-            # Broad by design: a banner error must never abort a test.
             LOGGER.warning("could not show test banner for %s: %s", data.name, exc)
 
     def end_suite(self, data: RunningSuite, _result: ResultSuite) -> None:
@@ -109,5 +106,4 @@ class RecordingListener:
         try:
             self._recorder.stop_recording()
         except Exception as exc:
-            # Broad by design: a recorder error must not mask a real suite result.
             LOGGER.warning("could not stop recording for %s: %s", data.name, exc)

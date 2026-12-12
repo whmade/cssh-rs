@@ -27,9 +27,7 @@ DEFAULT_POLL_INTERVAL_SECONDS = 0.1
 _VALID_MATCH_MODES = ("exact", "substring")
 
 _SW_RESTORE = 9
-# GetWindow relationship: the next window below in the z-order.
 _GW_HWNDNEXT = 2
-# SystemParametersInfoW action codes; the foreground-lock timeout is in milliseconds.
 _SPI_GETFOREGROUNDLOCKTIMEOUT = 0x2000
 _SPI_SETFOREGROUNDLOCKTIMEOUT = 0x2001
 _SPIF_SENDCHANGE = 0x0002
@@ -122,7 +120,6 @@ class WindowFocus:
         """
         _validate_match_args(match_mode, timeout, poll_interval)
 
-        # Imported lazily for the same reason as focus_window; see its comment.
         import pywinctl
 
         condition = pywinctl.Re.IS if match_mode == "exact" else pywinctl.Re.CONTAINS
@@ -222,8 +219,6 @@ class WindowFocus:
         center_x = box.left + box.width // 2
         center_y = box.top + box.height // 2
 
-        # pyautogui imported lazily and its corner failsafe disabled for the same
-        # reasons as the keystroke library; a center click never nears a corner.
         import pyautogui
 
         pyautogui.FAILSAFE = False
@@ -254,7 +249,6 @@ def _matching_windows(title: str, match_mode: str) -> list[Any]:
             f"match_mode must be one of {list(_VALID_MATCH_MODES)}, got {match_mode!r}"
         )
 
-    # Imported lazily for the same reason as WindowFocus.focus_window; see its comment.
     import pywinctl
 
     condition = pywinctl.Re.IS if match_mode == "exact" else pywinctl.Re.CONTAINS
@@ -272,7 +266,6 @@ def _z_order_index(hwnd: int) -> int:
     import ctypes
     from ctypes import wintypes
 
-    # ctypes.windll exists only in the Windows typeshed stub; guarded above.
     user32 = ctypes.windll.user32  # pyrefly: ignore[missing-attribute]
     user32.GetTopWindow.argtypes = [wintypes.HWND]
     user32.GetTopWindow.restype = wintypes.HWND
@@ -320,7 +313,6 @@ def _activate_window(window: object) -> bool:
     import ctypes
     from ctypes import wintypes
 
-    # ctypes.windll exists only in the Windows typeshed stub; guarded above.
     user32 = ctypes.windll.user32  # pyrefly: ignore[missing-attribute]
     kernel32 = ctypes.windll.kernel32  # pyrefly: ignore[missing-attribute]
     user32.GetForegroundWindow.restype = wintypes.HWND

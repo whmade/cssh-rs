@@ -46,7 +46,6 @@ Large Paste Reaches Every Host Without Killing A Client
     Paste Into Daemon    ${payload}
     Wait Until Keyword Succeeds    30x    1s    Assert Every Host Received    ${payload}
     Assert All Client Windows Present
-    # Let the pasted line finish rendering before the next test closes the daemon.
     Sleep    2s
 
 Closing The Daemon Closes Every Client

@@ -71,7 +71,7 @@ class _Backends(types.SimpleNamespace):
 @pytest.fixture
 def fake_backends(monkeypatch: pytest.MonkeyPatch) -> _Backends:
     frame = np.zeros((2, 2, 4), dtype=np.uint8)
-    frame[0, 0] = [1, 2, 3, 255]  # BGRA -> expected RGB [3, 2, 1]
+    frame[0, 0] = [1, 2, 3, 255]
     sct = _FakeSct(frame)
     writers: list[_FakeWriter] = []
 
@@ -193,8 +193,7 @@ def test_add_overlay_composited_into_captured_frames(
         recorder.stop_recording()
 
     writer = fake_backends.writers[0]
-    assert seen_now  # overlay ran with a monotonic timestamp
-    # The written frame is whatever the overlay returned, not the raw capture.
+    assert seen_now
     assert list(writer.frames[0][0, 0]) == [7, 7, 7]
 
 
@@ -220,8 +219,7 @@ def test_failing_overlay_does_not_abort_recording(fake_backends: _Backends, tmp_
         recorder.stop_recording()
 
     writer = fake_backends.writers[0]
-    assert survivors  # the overlay after the failing one still ran
-    # Frames keep being written, carrying the surviving overlay's output.
+    assert survivors
     assert list(writer.frames[0][0, 0]) == [9, 9, 9]
 
 
@@ -249,7 +247,6 @@ def test_draw_banner_preserves_shape_and_changes_pixels() -> None:
 
     assert drawn.shape == frame.shape
     assert drawn.dtype == frame.dtype
-    # The dim-and-caption pass must visibly alter the frame.
     assert not np.array_equal(drawn, frame)
 
 
@@ -262,7 +259,6 @@ def test_wrap_text_breaks_long_names_across_lines() -> None:
     wrapped = _wrap_text(draw, text, _banner_font(20), max_width=120)
 
     assert "\n" in wrapped
-    # Wrapping only inserts newlines; every original word survives in order.
     assert wrapped.replace("\n", " ").split() == text.split()
 
 

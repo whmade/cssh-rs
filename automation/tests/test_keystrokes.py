@@ -22,12 +22,10 @@ from cssh_rs_automation.keystrokes import Keystrokes, KeystrokesError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-# SendInput constants, from the INPUT and KEYBDINPUT reference on MS Learn.
 _INPUT_KEYBOARD = 1
 _KEYEVENTF_EXTENDEDKEY = 0x0001
 _KEYEVENTF_KEYUP = 0x0002
 _KEYEVENTF_SCANCODE = 0x0008
-# sizeof(INPUT) on 64-bit Windows; SendInput rejects any other cbSize.
 _INPUT_SIZE_64_BIT = 40
 
 
@@ -270,7 +268,6 @@ def test_key_listener_error_does_not_break_delivery(fake_pyautogui: _FakePyAutoG
 
     keys.type_text("hello")
 
-    # A failing listener is swallowed; the keystroke is still delivered.
     assert fake_pyautogui.calls == [("write", ("hello",), {"interval": 0.0})]
 
 
@@ -286,8 +283,6 @@ def test_scan_code_keys_go_down_in_order_and_up_in_reverse(
 ) -> None:
     Keystrokes().press_keys_with_scan_codes("shiftleft", "altgr", "4")
 
-    # Scan 1 make codes from MS Learn: left Shift is 0x2A, right Alt is the
-    # extended 0xE0 0x38, and 4 is 0x05.
     assert fake_send_input.events == [
         _down(0x2A),
         _down(0x38, True),
@@ -301,7 +296,6 @@ def test_scan_code_keys_go_down_in_order_and_up_in_reverse(
 @pytest.mark.parametrize(
     ("key", "scan", "extended"),
     [
-        # Scan 1 make codes from the MS Learn scan code table.
         pytest.param("-", 0x0C, False, id="dash"),
         pytest.param("]", 0x1B, False, id="right-brace"),
         pytest.param("nonusbackslash", 0x56, False, id="non-us-backslash"),
@@ -326,8 +320,6 @@ def test_scan_code_keys_send_ctrl_break_as_a_keyboard_does(
 ) -> None:
     Keystrokes().press_keys_with_scan_codes("ctrlleft", "break")
 
-    # MS Learn scan code table: left Ctrl is 0x1D, and Ctrl+Pause emits the
-    # Break key's extended 0xE0 0x46.
     assert fake_send_input.events == [
         _down(0x1D),
         _down(0x46, True),
@@ -379,7 +371,6 @@ def test_scan_code_keys_raise_when_input_is_blocked(monkeypatch: pytest.MonkeyPa
     with pytest.raises(KeystrokesError, match="inserted 0 of 4") as raised:
         Keystrokes().press_keys_with_scan_codes("altgr", "a")
 
-    # Nothing went down, so there is nothing to release.
     assert len(send_input.calls) == 1
     assert not getattr(raised.value, "ROBOT_EXIT_ON_FAILURE", False)
 
@@ -441,7 +432,6 @@ def test_key_listener_names_keys_the_layout_types_as_control_characters(
     fake_send_input: _FakeSendInput,  # noqa: ARG001
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # ToUnicodeEx types BS for Backspace, HT for Tab and CR for Enter, as on the UK layout.
     control_characters = {0x0E: "\b", 0x0F: "\t", 0x1C: "\r"}
     monkeypatch.setattr(keystrokes, "_layout_character", control_characters.get)
     events: list[tuple[str, str]] = []
@@ -511,7 +501,6 @@ def test_layout_character_reads_what_the_foreground_layout_types(
     monkeypatch.setattr(keystrokes, "foreground_keyboard_layout", lambda: 0x04070407)
 
     assert keystrokes._layout_character(0x0C) == "ß"
-    # MAPVK_VSC_TO_VK_EX is 3; ToUnicodeEx flag 0x4 leaves the keyboard state alone.
     assert fake.calls == [
         ("MapVirtualKeyExW", 0x0C, 3, 0x04070407),
         ("ToUnicodeEx", 0xDB, 0x0C, 0x4, 0x04070407),
