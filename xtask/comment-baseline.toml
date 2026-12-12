@@ -55,12 +55,10 @@
 "cssh-rs-core/src/tests/test_cli.rs" = 3
 "cssh-rs-core/src/tests/test_lib.rs" = 2
 "cssh-rs-core/src/tests/utils/test_config.rs" = 2
-"cssh-rs-platform-windows/Cargo.toml" = 3
-"cssh-rs-platform-windows/src/api.rs" = 26
-"cssh-rs-platform-windows/src/tests/test_api.rs" = 5
-"cssh-rs-platform-windows/src/tests/test_traits.rs" = 6
+"cssh-rs-platform-windows/src/api.rs" = 19
+"cssh-rs-platform-windows/src/tests/test_traits.rs" = 2
 "cssh-rs-platform-windows/src/traits.rs" = 8
-"cssh-rs-platform-windows/tests/console_color_real.rs" = 7
+"cssh-rs-platform-windows/tests/console_color_real.rs" = 6
 "cssh-rs-protocol/src/deserialization.rs" = 9
 "cssh-rs-protocol/src/serialization.rs" = 6
 "cssh-rs-protocol/src/tests/test_mod.rs" = 10

@@ -192,8 +192,6 @@ mod console_color_test {
             .times(1)
             .return_const(Ok(buffer_info));
 
-        // Single call covering the entire buffer (width * height cells
-        // from (0,0)) - FillConsoleOutputAttribute auto-spans rows.
         mock_api
             .expect_fill_console_output_attribute()
             .with(
@@ -397,7 +395,6 @@ mod console_palette_test {
         mock.expect_get_console_screen_buffer_info_ex()
             .times(1)
             .returning(|| return Err(windows::core::Error::from_thread()));
-        // No expect_set_console_screen_buffer_info_ex: the mock panics if called.
 
         set_console_palette(&mock, &base);
     }
@@ -829,7 +826,6 @@ mod command_line_test {
 
         let result = build_command_line_wide(&application, &args);
 
-        // "a.exe" quoted, space, quote, 0xD800, 'a', quote, NUL.
         assert_eq!(
             result,
             vec![34, 97, 46, 101, 120, 101, 34, 32, 34, 0xD800, 97, 34, 0]
@@ -860,7 +856,6 @@ mod command_line_test {
 
         let result = build_command_line(application, &args);
 
-        // Also make sure its null terminated
         assert_eq!(
             result,
             vec![

@@ -936,11 +936,10 @@ impl WindowsApi for DefaultWindowsApi {
             GetWindowThreadProcessId(hwnd, Some(&mut window_process_id));
 
             if search_data.target_process_id == window_process_id {
-                // Store the found window handle
                 *search_data.found_handle = Some(hwnd);
-                return FALSE; // Stop enumeration
+                return FALSE;
             }
-            return TRUE; // Continue enumeration
+            return TRUE;
         }
 
         let mut found_handle = None;
@@ -1193,7 +1192,7 @@ pub fn build_command_line(application: &str, args: &[String]) -> Vec<u16> {
         cmd.extend(OsString::from(arg).encode_wide());
         cmd.push(b'"' as u16);
     }
-    cmd.push(0); // add null terminator
+    cmd.push(0);
 
     return cmd;
 }
@@ -1640,9 +1639,6 @@ pub fn read_keyboard_input(api: &dyn WindowsApi) -> INPUT_RECORD_0 {
 /// arrange_console(&api, 100, 100, 800, 600);
 /// ```
 pub fn arrange_console(api: &dyn WindowsApi, x: i32, y: i32, width: i32, height: i32) {
-    // FIXME: sometimes a daemon or client console isn't being arrange correctly
-    // when this simply retrying doesn't solve the issue. Maybe it has something to do
-    // with DPI awareness => https://docs.rs/embed-manifest/latest/embed_manifest/
     api.arrange_console(x, y, width, height).unwrap();
 }
 

@@ -68,7 +68,6 @@ mod process_spawner_tests {
             )
             .expect("spawn must succeed when the API returns Ok");
 
-        // Default PROCESS_INFORMATION has null handles - Drop is a no-op.
         assert!(handle.0.hProcess.is_invalid());
         assert!(handle.0.hThread.is_invalid());
     }
@@ -218,7 +217,6 @@ mod control_channel_tests {
             let client_endpoint = endpoint.clone();
             let client_task = tokio::spawn(async move {
                 let mut client = WindowsControlChannelClient::default();
-                // Briefly wait for the server's connect call to be ready.
                 for _ in 0..100u32 {
                     match client.connect(&client_endpoint).await {
                         Ok(()) => break,
@@ -248,8 +246,6 @@ mod control_channel_tests {
             let client_msg = client_task.await.expect("client task panicked");
             assert_eq!(client_msg, b"hello-from-server");
 
-            // ready_to_read after the peer closed must not block forever -
-            // a quick poll is sufficient to drive the coverage line.
             let _ =
                 tokio::time::timeout(std::time::Duration::from_millis(50), server.ready_to_read())
                     .await;
