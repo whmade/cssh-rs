@@ -51,12 +51,10 @@
 "cssh-rs-core/src/client/pty.rs" = 1
 "cssh-rs-core/src/daemon/mod.rs" = 31
 "cssh-rs-core/src/lib.rs" = 1
-"cssh-rs-core/src/tests/client/test_mod.rs" = 45
-"cssh-rs-core/src/tests/daemon/test_mod.rs" = 55
-"cssh-rs-core/src/tests/daemon/test_workspace.rs" = 4
-"cssh-rs-core/src/tests/test_cli.rs" = 98
-"cssh-rs-core/src/tests/test_lib.rs" = 11
-"cssh-rs-core/src/tests/utils/test_config.rs" = 18
+"cssh-rs-core/src/tests/client/test_mod.rs" = 4
+"cssh-rs-core/src/tests/test_cli.rs" = 3
+"cssh-rs-core/src/tests/test_lib.rs" = 2
+"cssh-rs-core/src/tests/utils/test_config.rs" = 2
 "cssh-rs-platform-windows/Cargo.toml" = 3
 "cssh-rs-platform-windows/src/api.rs" = 26
 "cssh-rs-platform-windows/src/tests/test_api.rs" = 5

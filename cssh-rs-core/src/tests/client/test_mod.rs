@@ -26,7 +26,6 @@ use tokio::sync::watch;
 use windows::Win32::Foundation::COLORREF;
 use windows::Win32::System::Console::{CONSOLE_CHARACTER_ATTRIBUTES, CONSOLE_SCREEN_BUFFER_INFOEX};
 
-// Test constants - consistent dummy values used throughout tests
 const TEST_USERNAME: &str = "testuser";
 const TEST_HOSTNAME: &str = "example.com";
 const TEST_PLACEHOLDER: &str = "{{USERNAME_AT_HOST}}";
@@ -76,15 +75,12 @@ fn create_temp_ssh_config(content: &str) -> (PathBuf, String) {
 fn test_resolve_username_basic_scenarios() {
     let config = create_test_client_config("/nonexistent/path".to_string());
 
-    // Test with provided username
     let result = resolve_username(Some(TEST_USERNAME.to_string()), TEST_HOSTNAME, &config);
     assert_eq!(result, TEST_USERNAME);
 
-    // Test without username and no SSH config
     let result = resolve_username(None, TEST_HOSTNAME, &config);
     assert_eq!(result, "");
 
-    // Test edge cases
     let result = resolve_username(Some(TEST_USERNAME.to_string()), "", &config);
     assert_eq!(result, TEST_USERNAME);
 
@@ -94,7 +90,6 @@ fn test_resolve_username_basic_scenarios() {
 
 #[test]
 fn test_resolve_username_ssh_config_integration() {
-    // Test that provided username always overrides SSH config
     let ssh_config_content = format!("Host {TEST_HOSTNAME}\n    User configuser\n");
     let (_temp_dir, config_path) = create_temp_ssh_config(&ssh_config_content);
     let config = create_test_client_config(config_path);
@@ -102,11 +97,9 @@ fn test_resolve_username_ssh_config_integration() {
     let result = resolve_username(Some(TEST_USERNAME.to_string()), TEST_HOSTNAME, &config);
     assert_eq!(result, TEST_USERNAME);
 
-    // Test SSH config parsing integration
     let result = resolve_username(None, TEST_HOSTNAME, &config);
     assert_eq!(result, "configuser");
 
-    // Test empty SSH config
     let (_temp_dir, empty_config_path) = create_temp_ssh_config("");
     let empty_config = create_test_client_config(empty_config_path);
     let result = resolve_username(None, TEST_HOSTNAME, &empty_config);
@@ -117,13 +110,12 @@ fn test_resolve_username_ssh_config_integration() {
 fn test_resolve_username_special_characters() {
     let config = create_test_client_config("/nonexistent/path".to_string());
 
-    // Test various special characters that might appear in usernames/hostnames
     let test_cases = [
         ("user.name", "sub.example.com", "user.name"),
         ("user-name", "host-name", "user-name"),
         ("user_name", "host_name", "user_name"),
-        ("tëst", "exämple.com", "tëst"),             // Unicode
-        (TEST_USERNAME, "host name", TEST_USERNAME), // Whitespace in hostname
+        ("tëst", "exämple.com", "tëst"),
+        (TEST_USERNAME, "host name", TEST_USERNAME),
     ];
 
     for (username, hostname, expected) in test_cases {
@@ -200,7 +192,6 @@ fn test_build_ssh_arguments() {
                 "-X".to_string(),
             ],
         },
-        // Cases with port
         SshArgumentsTestCase {
             description: "basic case with port 2222",
             username: TEST_USERNAME,
@@ -256,7 +247,6 @@ fn test_build_ssh_arguments() {
                 "8080".to_string(),
             ],
         },
-        // Special characters
         SshArgumentsTestCase {
             description: "hostname with dashes and port",
             username: "user",
@@ -430,7 +420,6 @@ fn expect_palette_ops(
     mock.expect_set_console_screen_buffer_info_ex()
         .times(writes)
         .returning(|_| return Ok(()));
-    // Each palette write forces a repaint so the recolor shows immediately.
     mock.expect_invalidate_console_window()
         .times(writes)
         .returning(|| return Ok(()));
@@ -438,8 +427,6 @@ fn expect_palette_ops(
 
 #[test]
 fn test_paint_console_color_tint_applies_tinted_palette() {
-    // A tint from the restored state installs the tinted palette (one read + one
-    // write inside `set_console_palette`).
     let base = palette_snapshot(sample_palette());
     let mut mock_api = MockWindowsApi::new();
     expect_palette_ops(&mut mock_api, base.color_table, 1, 1);
@@ -454,8 +441,6 @@ fn test_paint_console_color_tint_applies_tinted_palette() {
 
 #[test]
 fn test_paint_console_color_tint_to_tint_applies_new_color() {
-    // A different tint replaces the current one, installing the new tinted
-    // palette from the same pristine base.
     let base = palette_snapshot(sample_palette());
     let mut mock_api = MockWindowsApi::new();
     expect_palette_ops(&mut mock_api, base.color_table, 1, 1);
@@ -471,8 +456,6 @@ fn test_paint_console_color_tint_to_tint_applies_new_color() {
 
 #[test]
 fn test_paint_console_color_no_base_is_noop() {
-    // With no captured base (the palette was unreadable at startup) painting is
-    // suppressed and `last` is left unchanged. No mock calls.
     let mock_api = MockWindowsApi::new();
     let target = ConsolePaint::Tint(CONSOLE_CHARACTER_ATTRIBUTES(0x1F));
     let mut last: Option<ConsolePaint> = Some(ConsolePaint::Restore);
@@ -484,9 +467,6 @@ fn test_paint_console_color_no_base_is_noop() {
 
 #[test]
 fn test_paint_console_color_write_failure_keeps_last_for_retry() {
-    // If the palette write fails, `last` must be left as it was so the next
-    // transition retries, rather than recording a paint that never reached the
-    // screen (which would strand the window in the tint).
     let base = palette_snapshot(sample_palette());
     let mut mock_api = MockWindowsApi::new();
     mock_api
@@ -509,7 +489,6 @@ fn test_paint_console_color_write_failure_keeps_last_for_retry() {
 
 #[test]
 fn test_paint_console_color_restore_writes_palette_back() {
-    // Returning to the enabled look writes the pristine base palette back.
     let base = palette_snapshot(sample_palette());
     let mut mock_api = MockWindowsApi::new();
     expect_palette_ops(&mut mock_api, base.color_table, 1, 1);
@@ -524,9 +503,6 @@ fn test_paint_console_color_restore_writes_palette_back() {
 
 #[test]
 fn test_paint_console_color_restore_is_noop_when_not_tinted() {
-    // A restore while already restored (the client never tinted) is skipped by
-    // the equality guard, so the pristine palette is not needlessly rewritten.
-    // No mock calls.
     let base = palette_snapshot(sample_palette());
     let mock_api = MockWindowsApi::new();
     let mut last: Option<ConsolePaint> = Some(ConsolePaint::Restore);
@@ -576,10 +552,6 @@ async fn test_visuals_flash_on_same_value_state_push_while_highlighted() {
     let disabled = CONSOLE_CHARACTER_ATTRIBUTES(0x8F);
     let highlighted = CONSOLE_CHARACTER_ATTRIBUTES(0x1F);
 
-    // Paint sequence:
-    // 1) initial steady-state -> Tint(highlighted): apply.
-    // 2) flash after same-Active push -> Restore: write the base palette back.
-    // 3) flash deadline elapses -> Tint(highlighted) again: apply.
     let mut mock_api = MockWindowsApi::new();
     expect_flash_palette_ops(&mut mock_api);
 
@@ -595,21 +567,14 @@ async fn test_visuals_flash_on_same_value_state_push_while_highlighted() {
         highlighted,
     );
     let driver = async {
-        // Let the loop apply the initial paint.
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-        // Same value: would be a no-op under the old equality guard.
         state_sender.send_replace(ClientState::Active);
-        // Wait past `HIGHLIGHT_FLASH_DURATION` (250 ms) so the flash
-        // deadline elapses and the steady-state highlight is restored.
         tokio::time::sleep(std::time::Duration::from_millis(400)).await;
-        // Drop both senders to terminate the visuals loop.
         drop(state_sender);
         drop(highlight_sender);
     };
 
     tokio::join!(visuals, driver);
-    // `mock_api` drops here; mockall's `Drop` impl panics if the
-    // expectations were not exactly satisfied.
 }
 
 /// Core regression test for GH #279: disabling then re-enabling a client tints
@@ -621,10 +586,6 @@ async fn test_visuals_disable_enable_restores_palette() {
     let disabled = CONSOLE_CHARACTER_ATTRIBUTES(0x8F);
     let highlighted = CONSOLE_CHARACTER_ATTRIBUTES(0x1F);
 
-    // Start unhighlighted + Active: the initial paint is a no-op Restore (last is
-    // initialised to Restore). Disable -> Tint(disabled): apply (1 read + 1
-    // write). Re-enable -> Restore: write the base palette back (1 read + 1
-    // write). Total: 2 reads, 2 writes.
     let mut mock_api = MockWindowsApi::new();
     expect_palette_ops(&mut mock_api, sample_palette(), 2, 2);
 
