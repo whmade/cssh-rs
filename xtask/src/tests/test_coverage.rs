@@ -69,7 +69,6 @@ fn test_run_coverage_calls_llvm_cov_in_correct_order() {
 
     let call_counter = std::sync::Arc::new(std::sync::Mutex::new(0u32));
 
-    // Expect exactly 4 llvm-cov invocations in order: clean, test, xml report, html report.
     let counter = call_counter.clone();
     mock.expect_run_cargo_llvm_cov()
         .times(4)

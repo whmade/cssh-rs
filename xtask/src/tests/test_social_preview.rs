@@ -75,25 +75,19 @@ fn test_generate_uses_default_out_and_no_token() {
     let call = captured.lock().unwrap().clone();
     assert_eq!(call.args[0], "run");
     assert!(call.args.iter().any(|a| a == "--rm"));
-    // Workspace is bind-mounted to /workspace.
     assert!(call.args.iter().any(|a| a.ends_with(":/workspace")));
-    // Default OUT_PATH inside the container.
     assert!(call
         .args
         .iter()
         .any(|a| a == "OUT_PATH=/workspace/target/social-preview/social-preview.png"));
-    // Pinned image tag appears.
     assert!(call
         .args
         .iter()
         .any(|a| a.starts_with("mcr.microsoft.com/playwright:")));
-    // Generator is invoked via sh -c, from the workspace root so its
-    // workspace-relative input paths resolve correctly.
     assert!(call
         .args
         .iter()
         .any(|a| a.contains("node xtask/social-preview/generate.mjs")));
-    // Without a token, no GITHUB_TOKEN env is forwarded.
     assert!(!call.envs.iter().any(|(k, _)| k == "GITHUB_TOKEN"));
     assert!(!call.args.iter().any(|a| a == "GITHUB_TOKEN"));
 }
@@ -101,8 +95,6 @@ fn test_generate_uses_default_out_and_no_token() {
 #[test]
 fn test_generate_cli_token_takes_precedence_over_env() {
     let mut mock = base_mock();
-    // env_var is not consulted when a CLI token is provided; allow it
-    // defensively so the mock never fails on an unexpected call.
     mock.expect_env_var()
         .returning(|_| Some("env-token".into()));
     let captured = Arc::new(Mutex::new(DockerCall::default()));
@@ -198,15 +190,12 @@ fn test_generate_rejects_parent_escape_in_out_path() {
     let mut mock = MockSocialPreviewSystemMock::new();
     mock.expect_workspace_root()
         .returning(|| Ok(workspace_root()));
-    // Path validation runs before every other side effect.
     mock.expect_check_docker_ready().never();
     mock.expect_docker_image_exists().never();
     mock.expect_docker_pull().never();
     mock.expect_ensure_parent_dir().never();
     mock.expect_run_docker().never();
 
-    // Act - relative `..` that escapes the workspace resolves outside
-    // `workspace_root` and is rejected.
     let result =
         generate_social_preview(&mock, Some(PathBuf::from("../outside/preview.png")), None);
 
@@ -220,8 +209,6 @@ fn test_generate_accepts_dotdot_that_stays_inside_workspace() {
     let captured = Arc::new(Mutex::new(DockerCall::default()));
     capture_docker(&mut mock, captured.clone());
 
-    // Act - `sub/../preview.png` normalises to `preview.png` under the
-    // workspace root, so the path is accepted.
     let result = generate_social_preview(&mock, Some(PathBuf::from("sub/../preview.png")), None);
 
     assert!(result.is_ok());
@@ -243,10 +230,6 @@ fn test_generate_rejects_absolute_path_outside_workspace() {
     mock.expect_ensure_parent_dir().never();
     mock.expect_run_docker().never();
 
-    // Act - an absolute path whose root does not share a prefix with
-    // `workspace_root` cannot be reached from inside the container and
-    // is rejected. The particular path shape differs by platform but
-    // the branch under test is the same.
     #[cfg(windows)]
     let outside = PathBuf::from(r"C:\somewhere-else\out\preview.png");
     #[cfg(not(windows))]
@@ -297,7 +280,6 @@ fn test_generate_surfaces_docker_not_ready_without_running_container() {
         .returning(|| Ok(workspace_root()));
     mock.expect_check_docker_ready()
         .returning(|| anyhow::bail!("Docker daemon not reachable"));
-    // Nothing downstream should run once the readiness check fails.
     mock.expect_docker_image_exists().never();
     mock.expect_docker_pull().never();
     mock.expect_ensure_parent_dir().never();

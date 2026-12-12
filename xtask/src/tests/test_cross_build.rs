@@ -67,8 +67,6 @@ fn expect_cargo_xwin_ready(mock: &mut MockSystem) {
 
 #[test]
 fn test_cross_build_windows_x64_host_runs_plain_cargo_build() {
-    // Arrange
-    // The host is the target: any rustup, cargo-xwin or LLVM probe panics.
     let mock = mock_expecting_cargo(
         "windows",
         "x86_64",
@@ -294,8 +292,6 @@ fn test_cross_build_installs_missing_cargo_xwin_at_pinned_version() {
     mock.expect_is_executable_in_path().returning(|_| true);
     mock.expect_list_cargo_subcommands()
         .returning(|| Ok("Installed Commands:\n    build\n    test\n".to_owned()));
-    // The value read from the version file must reach `cargo install`
-    // verbatim; the literal is irrelevant.
     const SENTINEL: &str = "0.0.0-test";
     mock.expect_read_cargo_xwin_version()
         .returning(|| Ok(SENTINEL.to_owned()));
@@ -439,8 +435,5 @@ fn test_cross_doc_uses_cargo_xwin_on_linux() {
 
 #[test]
 fn test_target_triple_matches_value_enum_name() {
-    // The clap value name and the runtime triple must match so
-    // `cargo xtask cross-build x86_64-pc-windows-msvc` and the
-    // resulting `--target` flag agree.
     assert_eq!(Target::X86_64PcWindowsMsvc.triple(), TRIPLE);
 }

@@ -47,8 +47,6 @@ fn test_extract_version_from_cargo_toml_missing_key() {
 
 #[test]
 fn test_extract_version_from_cargo_toml_workspace_only_root() {
-    // Arrange: the real root shape - workspace-only, no top-level [package],
-    // version centralized under [workspace.package].
     let content = "[workspace]\nmembers = [\"cssh-rs\", \"xtask\"]\nresolver = \"2\"\n\n[workspace.package]\nversion = \"0.19.1\"\n";
 
     let result = extract_version_from_cargo_toml(content).unwrap();
@@ -90,8 +88,6 @@ fn test_set_changelogging_version_preserves_other_keys() {
 fn test_generate_changelog_calls_all_steps_in_order() {
     let mut mock = MockChangelogSystemMock::new();
 
-    // mockall enforces call count, not ordering across different methods,
-    // so we verify each step is called exactly once.
     mock.expect_read_cargo_toml()
         .times(1)
         .returning(|| Ok(CARGO_TOML.to_owned()));

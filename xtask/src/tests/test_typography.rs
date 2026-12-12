@@ -64,7 +64,6 @@ fn test_is_blocklisted_allows_ascii() {
 
 #[test]
 fn test_is_blocklisted_allows_emoji() {
-    // Robot, check mark, cross mark, magnifier (used in CI workflow logs).
     assert!(!is_blocklisted('\u{1F916}'));
     assert!(!is_blocklisted('\u{2705}'));
     assert!(!is_blocklisted('\u{274C}'));
@@ -223,7 +222,6 @@ fn test_check_typography_passes_when_all_clean() {
     mock.expect_read_file()
         .withf(|p: &Path| p == Path::new("src/main.rs"))
         .returning(|_| Ok(b"fn main() {}\n".to_vec()));
-    // Cargo.lock must NOT be read because it is in ALLOWED_PATHS.
 
     let result = check_typography(&mock);
 
@@ -248,14 +246,11 @@ fn test_check_typography_fails_on_em_dash() {
 
 #[test]
 fn test_check_typography_skips_oversized_file() {
-    // Arrange: a tracked file larger than the cap should be skipped
-    // with a warning rather than blocking the run.
     testing_logger::setup();
     let mut mock = MockTypographySystemMock::new();
     mock.expect_list_tracked_files()
         .returning(|| Ok(vec!["huge.md".to_owned()]));
     mock.expect_file_size().returning(|_| Ok(10 * 1024 * 1024));
-    // read_file must NOT be called for an oversized file.
 
     let result = check_typography(&mock);
 

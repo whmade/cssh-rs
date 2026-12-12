@@ -21,9 +21,6 @@ pub const TRIPLE: &str = "x86_64-pc-windows-msvc";
 /// install fails.
 pub fn prepare<S: WindowsMsvcSystem>(system: &S) -> Result<ToolchainKind> {
     let host = system.host_os();
-    // Decide up front whether this (host, target) pair is supported
-    // so we do not run a network-touching `rustup target add` against
-    // a host we cannot finish the build on anyway.
     let kind = match (host, system.host_arch()) {
         ("windows", "x86_64") if system.host_is_msvc() => ToolchainKind::Host,
         ("windows", _) => ToolchainKind::HostWithTarget,
@@ -44,9 +41,6 @@ pub fn prepare<S: WindowsMsvcSystem>(system: &S) -> Result<ToolchainKind> {
 /// available; do not auto-install (the package manager needs sudo /
 /// admin, which the xtask must not silently assume).
 fn ensure_llvm_tooling_available<S: CrossBuildSystem>(system: &S, host: &str) -> Result<()> {
-    // `llvm-rc` is the load-bearing one: `embed-resource` invokes it
-    // to compile the Windows .rc file. `clang` and `lld-link` are
-    // exercised by cargo-xwin's compile/link stages.
     let missing: Vec<&str> = ["llvm-rc", "clang", "lld-link"]
         .into_iter()
         .filter(|tool| !system.is_executable_in_path(tool))

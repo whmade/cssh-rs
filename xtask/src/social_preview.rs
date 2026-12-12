@@ -117,8 +117,6 @@ impl SocialPreviewSystem for RealSystem {
     }
 
     fn check_docker_ready(&self) -> Result<()> {
-        // `docker info` is cheap and exercises both the CLI resolution
-        // path and a round-trip to the daemon socket.
         let output = match std::process::Command::new("docker")
             .args(["info", "--format", "{{.ServerVersion}}"])
             .output()
@@ -218,9 +216,6 @@ fn normalise_path(path: &Path) -> PathBuf {
     for comp in path.components() {
         match comp {
             Component::ParentDir => {
-                // Only pop if the last pushed component is a regular
-                // segment; otherwise drop (root `..`) or keep (leading
-                // `..` on a relative path).
                 let popped = match out.components().next_back() {
                     Some(Component::Normal(_)) => {
                         out.pop();
@@ -306,12 +301,10 @@ fn build_docker_args(workspace_root: &Path, container_out: &str, has_token: bool
     args.push(PLAYWRIGHT_IMAGE.into());
     args.push("sh".into());
     args.push("-c".into());
-    // Install node_modules on first run, then invoke the generator. We
-    // use `npm ci` (not `npm install`) so the install is strictly driven
+    // We use `npm ci` (not `npm install`) so the install is strictly driven
     // by the committed `package-lock.json`; this keeps runs reproducible
     // and prevents the bind-mounted workspace from picking up lockfile
-    // mutations. Subsequent runs skip the install entirely and stay
-    // offline.
+    // mutations.
     //
     // The install runs in a subshell so it does not alter the CWD of the
     // subsequent `node` invocation. `generate.mjs` resolves its inputs
