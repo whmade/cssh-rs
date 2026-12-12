@@ -1060,7 +1060,6 @@ mod daemon_test {
             },
         };
 
-        // Act
         let clients: Arc<Mutex<Clients>> = Arc::new(Mutex::new(Clients::new()));
         let consumed = daemon.control_mode_is_active(&mock, &clients, esc_input);
 

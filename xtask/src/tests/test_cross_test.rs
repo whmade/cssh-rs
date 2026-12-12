@@ -37,7 +37,6 @@ fn forbid_build(mock: &mut MockSystem) {
 
 #[test]
 fn test_cross_test_windows_x64_host_runs_plain_cargo_test() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -50,16 +49,13 @@ fn test_cross_test_windows_x64_host_runs_plain_cargo_test() {
         .times(1)
         .returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &cargo_args());
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_test_windows_host_ignores_with_vm() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_host_arch().returning(|| "x86_64");
@@ -67,26 +63,21 @@ fn test_cross_test_windows_host_ignores_with_vm() {
     forbid_vm(&mut mock);
     mock.expect_run_cargo().times(1).returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_cross_test_macos_host_errors_before_any_work() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "macos");
     forbid_vm(&mut mock);
     forbid_build(&mut mock);
     mock.expect_is_executable_in_path().never();
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("macos"), "error did not name the host: {err}");
     assert!(err.contains(TRIPLE), "error did not name the target: {err}");
@@ -170,7 +161,6 @@ fn installed_vm() -> FakeFiles {
 
 #[test]
 fn test_cross_test_linux_host_runs_cargo_xwin_test_through_the_vm_runner() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mut mock = linux_mock(&docker, &installed_vm(), &ssh, false);
@@ -197,27 +187,22 @@ fn test_cross_test_linux_host_runs_cargo_xwin_test_through_the_vm_runner() {
         .times(1)
         .returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &cargo_args());
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(docker.calls().is_empty(), "{:?}", docker.calls());
 }
 
 #[test]
 fn test_cross_test_mirrors_the_workspace_into_a_directory_of_the_worktree_in_the_vm() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mut mock = linux_mock(&docker, &installed_vm(), &ssh, false);
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(
         ssh.copies(),
@@ -241,7 +226,6 @@ fn test_cross_test_mirrors_the_workspace_into_a_directory_of_the_worktree_in_the
 
 #[test]
 fn test_cross_test_mirrors_a_nested_worktree_outside_the_mirror_of_the_outer_one() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mut mock = linux_host(
@@ -256,10 +240,8 @@ fn test_cross_test_mirrors_a_nested_worktree_outside_the_mirror_of_the_outer_one
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     let nested = r"C:\cssh-rs\workspaces\2b79c7e0ed46dd10";
     let commands = ssh.commands();
@@ -276,16 +258,13 @@ fn test_cross_test_mirrors_a_nested_worktree_outside_the_mirror_of_the_outer_one
 #[test]
 fn test_cross_test_errors_before_building_when_the_vm_is_not_running() {
     for vm_state in [None, Some("exited")] {
-        // Arrange
         let docker = FakeDocker::new(vm_state);
         let ssh = FakeSsh::default();
         let mut mock = linux_mock(&docker, &installed_vm(), &ssh, false);
         forbid_build(&mut mock);
 
-        // Act
         let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-        // Assert
         let err = result.unwrap_err().to_string();
         assert!(
             err.contains("not running"),
@@ -326,7 +305,6 @@ fn worktree_mock(root: &'static str, worktree_busy: bool) -> MockSystem {
 #[test]
 fn test_cross_test_names_missing_host_prerequisites_before_building() {
     for with_vm in [false, true] {
-        // Arrange
         let mut mock = worktree_mock(ROOT, false);
         mock.expect_is_executable_in_path()
             .returning(|name| name != "docker");
@@ -334,10 +312,8 @@ fn test_cross_test_names_missing_host_prerequisites_before_building() {
             .withf(|path| path == Path::new("/dev/kvm"))
             .returning(|_| false);
 
-        // Act
         let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, with_vm, &[]);
 
-        // Assert
         let err = result.unwrap_err().to_string();
         assert!(
             err.contains("Docker"),
@@ -352,13 +328,10 @@ fn test_cross_test_names_missing_host_prerequisites_before_building() {
 
 #[test]
 fn test_cross_test_errors_before_building_when_the_runner_path_holds_whitespace() {
-    // Arrange
     let mock = worktree_mock("/home/dev/my work", false);
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("my work"),
@@ -369,14 +342,11 @@ fn test_cross_test_errors_before_building_when_the_runner_path_holds_whitespace(
 
 #[test]
 fn test_cross_test_refuses_a_second_run_in_the_same_worktree() {
-    // Arrange
     let mut mock = worktree_mock(ROOT, true);
     mock.expect_lock_shared().never();
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("already running in this worktree"),
@@ -390,7 +360,6 @@ fn test_cross_test_refuses_a_second_run_in_the_same_worktree() {
 
 #[test]
 fn test_cross_test_with_vm_starts_the_vm_and_stops_it_after_the_run() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = installed_vm();
     let ssh = FakeSsh::default();
@@ -398,10 +367,8 @@ fn test_cross_test_with_vm_starts_the_vm_and_stops_it_after_the_run() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().times(1).returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["run", "stop", "rm"]);
     assert_eq!(files.get(AUTO_STOP), None);
@@ -409,7 +376,6 @@ fn test_cross_test_with_vm_starts_the_vm_and_stops_it_after_the_run() {
 
 #[test]
 fn test_cross_test_with_vm_stops_the_vm_when_the_tests_fail() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let ssh = FakeSsh::default();
     let mut mock = linux_mock(&docker, &installed_vm(), &ssh, false);
@@ -417,10 +383,8 @@ fn test_cross_test_with_vm_stops_the_vm_when_the_tests_fail() {
     mock.expect_run_cargo()
         .returning(|_, _| anyhow::bail!("`cargo xwin test` failed with status 101"));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("101"), "the test failure was lost: {err}");
     assert_eq!(docker.subcommands(), ["run", "stop", "rm"]);
@@ -428,7 +392,6 @@ fn test_cross_test_with_vm_stops_the_vm_when_the_tests_fail() {
 
 #[test]
 fn test_cross_test_with_vm_reuses_a_vm_another_run_launched_while_it_waited() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let ssh = FakeSsh::default();
     let mut mock = linux_host(ROOT, &docker, &installed_vm(), &ssh);
@@ -444,10 +407,8 @@ fn test_cross_test_with_vm_reuses_a_vm_another_run_launched_while_it_waited() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(
         docker.calls().is_empty(),
@@ -458,7 +419,6 @@ fn test_cross_test_with_vm_reuses_a_vm_another_run_launched_while_it_waited() {
 
 #[test]
 fn test_cross_test_with_vm_leaves_a_first_install_running_when_it_times_out() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let ssh = FakeSsh::default();
@@ -470,10 +430,8 @@ fn test_cross_test_with_vm_leaves_a_first_install_running_when_it_times_out() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().never();
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("within 120 minutes"),
@@ -489,7 +447,6 @@ fn test_cross_test_with_vm_leaves_a_first_install_running_when_it_times_out() {
 
 #[test]
 fn test_cross_test_with_vm_leaves_a_vm_that_does_not_come_up_for_inspection() {
-    // Arrange
     let docker = FakeDocker::new(Some("exited"));
     let files = FakeFiles::new(&[
         (KEY, "PRIVATE"),
@@ -510,10 +467,8 @@ fn test_cross_test_with_vm_leaves_a_vm_that_does_not_come_up_for_inspection() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().never();
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("docker logs cssh-rs-windows-vm"),
@@ -533,24 +488,20 @@ fn test_cross_test_with_vm_leaves_a_vm_that_does_not_come_up_for_inspection() {
 
 #[test]
 fn test_cross_test_with_vm_leaves_a_vm_started_by_vm_start_running() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mut mock = linux_mock(&docker, &installed_vm(), &ssh, false);
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(docker.calls().is_empty(), "{:?}", docker.calls());
 }
 
 #[test]
 fn test_cross_test_with_vm_leaves_the_vm_to_another_run_still_using_it() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = installed_vm();
     let ssh = FakeSsh::default();
@@ -558,10 +509,8 @@ fn test_cross_test_with_vm_leaves_the_vm_to_another_run_still_using_it() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, true, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["run"]);
     assert_eq!(
@@ -573,7 +522,6 @@ fn test_cross_test_with_vm_leaves_the_vm_to_another_run_still_using_it() {
 
 #[test]
 fn test_cross_test_last_run_leaves_a_vm_that_vm_start_claimed_while_it_waited() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (AUTO_STOP, "")]);
     let ssh = FakeSsh::default();
@@ -590,17 +538,14 @@ fn test_cross_test_last_run_leaves_a_vm_that_vm_start_claimed_while_it_waited() 
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(docker.calls().is_empty(), "{:?}", docker.calls());
 }
 
 #[test]
 fn test_cross_test_last_run_stops_a_vm_another_run_started_with_vm() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (AUTO_STOP, "")]);
     let ssh = FakeSsh::default();
@@ -608,10 +553,8 @@ fn test_cross_test_last_run_stops_a_vm_another_run_started_with_vm() {
     toolchain_ready(&mut mock);
     mock.expect_run_cargo().returning(|_, _| Ok(()));
 
-    // Act
     let result = run_cross_test(&mock, Target::X86_64PcWindowsMsvc, false, &[]);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["stop", "rm"]);
     assert_eq!(files.get(AUTO_STOP), None);
@@ -668,7 +611,6 @@ const ERROR_DIR_NOT_EMPTY: i32 = 145;
 
 #[test]
 fn test_runner_runs_the_binary_in_the_vm_and_returns_its_exit_code() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mock = runner_mock(&docker, &ssh, &[], |command| {
@@ -679,14 +621,12 @@ fn test_runner_runs_the_binary_in_the_vm_and_returns_its_exit_code() {
         }
     });
 
-    // Act
     let result = run_test_binary(
         &mock,
         Target::X86_64PcWindowsMsvc,
         &strings(&[BINARY, "--nocapture"]),
     );
 
-    // Assert
     assert_eq!(result.unwrap(), 101);
     assert_eq!(
         ssh.copies(),
@@ -707,19 +647,16 @@ fn test_runner_runs_the_binary_in_the_vm_and_returns_its_exit_code() {
 
 #[test]
 fn test_runner_quotes_arguments_for_cmd() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mock = runner_mock(&docker, &ssh, &[], |_| 0);
 
-    // Act
     let result = run_test_binary(
         &mock,
         Target::X86_64PcWindowsMsvc,
         &strings(&[BINARY, "--skip", "a b", r"c d\", r"e\", "x&y", ""]),
     );
 
-    // Assert
     assert_eq!(result.unwrap(), 0);
     assert_eq!(
         ssh.commands()[1],
@@ -730,20 +667,17 @@ fn test_runner_quotes_arguments_for_cmd() {
 #[test]
 fn test_runner_rejects_arguments_cmd_cannot_pass_before_touching_the_vm() {
     for argument in [r#"say "hi""#, "100%"] {
-        // Arrange
         let mut mock = MockSystem::new();
         mock.expect_list_containers().never();
         mock.expect_ssh().never();
         mock.expect_scp().never();
 
-        // Act
         let result = run_test_binary(
             &mock,
             Target::X86_64PcWindowsMsvc,
             &strings(&[BINARY, argument]),
         );
 
-        // Assert
         let err = result.unwrap_err().to_string();
         assert!(
             err.contains("cmd.exe"),
@@ -754,7 +688,6 @@ fn test_runner_rejects_arguments_cmd_cannot_pass_before_touching_the_vm() {
 
 #[test]
 fn test_runner_forwards_rust_test_variables_set_on_the_host() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mock = runner_mock(
@@ -768,10 +701,8 @@ fn test_runner_forwards_rust_test_variables_set_on_the_host() {
         |_| 0,
     );
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     assert_eq!(result.unwrap(), 0);
     assert_eq!(
         ssh.commands()[1],
@@ -783,7 +714,6 @@ fn test_runner_forwards_rust_test_variables_set_on_the_host() {
 
 #[test]
 fn test_runner_rejects_a_forwarded_variable_cmd_cannot_pass_before_touching_the_vm() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_env_var()
         .returning(|key| (key == "RUST_TEST_THREADS").then(|| "%NUMBER_OF_PROCESSORS%".to_owned()));
@@ -791,10 +721,8 @@ fn test_runner_rejects_a_forwarded_variable_cmd_cannot_pass_before_touching_the_
     mock.expect_ssh().never();
     mock.expect_scp().never();
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("RUST_TEST_THREADS"),
@@ -805,7 +733,6 @@ fn test_runner_rejects_a_forwarded_variable_cmd_cannot_pass_before_touching_the_
 
 #[test]
 fn test_runner_retries_cleanup_while_windows_holds_the_binary() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let failed_removals = std::sync::atomic::AtomicU32::new(0);
@@ -819,10 +746,8 @@ fn test_runner_retries_cleanup_while_windows_holds_the_binary() {
         }
     });
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     assert_eq!(result.unwrap(), 0);
     let removals = ssh
         .commands()
@@ -834,15 +759,12 @@ fn test_runner_retries_cleanup_while_windows_holds_the_binary() {
 
 #[test]
 fn test_runner_cleans_up_when_the_copy_fails() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::failing_copies();
     let mock = runner_mock(&docker, &ssh, &[], |_| 0);
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("connection reset"), "{err}");
     assert_eq!(ssh.commands(), [MKDIR, RMDIR]);
@@ -850,15 +772,12 @@ fn test_runner_cleans_up_when_the_copy_fails() {
 
 #[test]
 fn test_runner_fails_when_the_vm_is_not_running() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let ssh = FakeSsh::default();
     let mock = runner_mock(&docker, &ssh, &[], |_| 0);
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("cargo xtask vm start"),
@@ -869,15 +788,12 @@ fn test_runner_fails_when_the_vm_is_not_running() {
 
 #[test]
 fn test_runner_fails_when_cargo_runs_the_binary_outside_the_workspace() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let ssh = FakeSsh::default();
     let mock = runner_mock_at(ROOT, "/elsewhere", &docker, &ssh, &[], |_| 0);
 
-    // Act
     let result = run_test_binary(&mock, Target::X86_64PcWindowsMsvc, &strings(&[BINARY]));
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("/elsewhere") && err.contains("outside the workspace /work"),
