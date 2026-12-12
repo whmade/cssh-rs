@@ -24,10 +24,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      # Publishing is limited to main and X.Y-maintenance branches; any other
-      # branch's demo is previewed via the `/record-demo` PR comment, not
-      # published here. Passing the branch through `env` keeps it out of the
-      # shell-injection path.
+      # Passing the branch through `env` keeps it out of the shell-injection path.
       - name: Validate the branch
         shell: bash
         env:
@@ -50,13 +47,10 @@ jobs:
         with:
           python-version: ${{ steps.python.outputs.version }}
 
-      # The runner ships the OpenSSH client but not the server the demo needs.
       - name: Enable OpenSSH server
         shell: pwsh
         run: Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
 
-      # Shared with /record-demo: demo-setup and demo-teardown are the extension
-      # hooks, kept in sync so the published clip matches what previews recorded.
       - name: Set up the demo desktop
         uses: ./.github/actions/demo-setup
 
@@ -73,13 +67,10 @@ jobs:
           # corrupt GIF never reaches the branch.
           python -c "from PIL import Image, ImageSequence; im = Image.open('target/demo/cssh-rs.gif'); assert im.format == 'GIF', im.format; [frame.load() for frame in ImageSequence.Iterator(im)]"
 
-      # always(): undo the desktop setup even when a step above failed.
       - name: Tear down the demo desktop
         if: always()
         uses: ./.github/actions/demo-teardown
 
-      # main -> cssh-rs.gif; X.Y-maintenance -> cssh-rs-X.Y.gif, so every branch
-      # keeps its own clip on the shared asset branch.
       - name: Resolve the asset name for this branch
         id: asset
         shell: bash

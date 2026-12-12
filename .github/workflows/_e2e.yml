@@ -1,14 +1,3 @@
-#
-#   cssh-rs E2E Suite
-#
-# Reusable workflow that runs the Robot Framework E2E suite against the
-# cssh-rs binary. Split out of `_shared-ci.yml` so the coverage report -
-# which only consumes the `tests` job's coverage artifact and never
-# anything E2E produces - no longer waits on the E2E run. Callers invoke
-# this with `needs: build`, so `_build.yml`'s build-stable job has already
-# populated the exact-sha `target` cache this job restores; it verifies
-# and reuses that binary rather than rebuilding it.
-
 name: E2E Suite
 
 on:
@@ -72,7 +61,6 @@ jobs:
         working-directory: automation
         run: pip install -e ".[dev]"
 
-      # The runner ships the OpenSSH client but not the server the sshd fixture needs.
       - name: Enable OpenSSH server
         shell: pwsh
         run: Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
