@@ -54,13 +54,8 @@
 "cssh-rs-protocol/src/tests/v1/test_golden.rs" = 2
 "cssh-rs-protocol/src/tests/v1/test_input.rs" = 3
 "cssh-rs-protocol/src/tests/v1/test_version.rs" = 1
-"demo/.gitignore" = 1
-"demo/cssh_rs_demo/gif_export.py" = 5
-"demo/cssh_rs_demo/recorder.py" = 11
-"demo/pyproject.toml" = 16
-"demo/suites/record_demo.robot" = 7
-"demo/tests/test_gif_export.py" = 2
-"demo/tests/test_recorder.py" = 11
+"demo/cssh_rs_demo/gif_export.py" = 3
+"demo/cssh_rs_demo/recorder.py" = 7
 "tests/e2e/resources/altgr_layout.resource" = 2
 "tests/e2e/resources/cssh_rs_cluster.resource" = 1
 "tests/e2e/suites/control_mode_enable_disable_e2e.robot" = 1

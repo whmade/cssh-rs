@@ -28,8 +28,6 @@ class _FakeRunner:
         self.returncode = returncode
         self.write_output = write_output
         self.stderr = stderr
-        # argv[0] substring forced to exit non-zero, so one fake lets ffmpeg pass
-        # while gifsicle fails.
         self.fail_cmd = fail_cmd
         self.calls: list[list[str]] = []
 
