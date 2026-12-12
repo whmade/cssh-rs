@@ -143,9 +143,6 @@ fn test_whitespace_in_token_is_trimmed() {
 
 #[test]
 fn test_classic_token_is_accepted_with_warning() {
-    // Arrange - classic tokens (`ghp_...`) are accepted to unblock
-    // contributors who only have a classic token, but the user must
-    // be warned because classic tokens cannot be scoped tightly.
     testing_logger::setup();
     let token = "ghp_classicTokenAcceptedWithWarning";
     let (mut mock, _source, cwd) =
@@ -205,8 +202,6 @@ fn test_classic_token_is_accepted_with_warning() {
 
 #[test]
 fn test_oauth_token_is_accepted_with_warning() {
-    // Arrange - OAuth tokens (`gho_...`) take the same accept-with-warning
-    // path as classic tokens; the wording must mention "OAuth" explicitly.
     testing_logger::setup();
     let token = "gho_oauthTokenAcceptedWithWarning";
     let (mut mock, _source, cwd) =
@@ -263,8 +258,6 @@ fn test_oauth_token_is_accepted_with_warning() {
 
 #[test]
 fn test_unrecognized_prefix_is_rejected() {
-    // Arrange - tokens that do not start with any recognized GitHub
-    // prefix must be rejected so we never inject arbitrary text.
     let (mut mock, _source, _cwd) =
         make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
     mock.expect_read_token_file()
@@ -287,10 +280,6 @@ fn test_unrecognized_prefix_is_rejected() {
 
 #[test]
 fn test_token_with_invalid_characters_is_rejected() {
-    // Arrange - passes the `github_pat_` prefix check but contains
-    // characters outside `[A-Za-z0-9_]`, which would break the JSON
-    // template if embedded directly. Must be rejected before the
-    // template is built.
     let (mut mock, _source, _cwd) =
         make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
     mock.expect_read_token_file()

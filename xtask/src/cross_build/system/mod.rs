@@ -127,8 +127,6 @@ impl CrossBuildSystem for RealSystem {
     }
 
     fn is_executable_in_path(&self, name: &str) -> bool {
-        // `--version` is a safer probe than `--help` - it never opens an
-        // interactive prompt and exits quickly for the tools we check.
         std::process::Command::new(name)
             .arg("--version")
             .stdout(std::process::Stdio::null())

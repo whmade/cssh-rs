@@ -225,7 +225,6 @@ pub fn should_scan(path: &str) -> bool {
 /// `(violations, non_utf8)` where `non_utf8` is `true` if the file
 /// could not be decoded as UTF-8.
 pub fn scan_bytes(path: &str, bytes: &[u8]) -> (Vec<Violation>, bool) {
-    // Fast path: pure ASCII -> nothing to flag.
     if bytes.iter().all(|&b| b < 0x80) {
         return (Vec::new(), false);
     }
@@ -244,7 +243,6 @@ pub fn scan_bytes(path: &str, bytes: &[u8]) -> (Vec<Violation>, bool) {
             continue;
         }
         if c == '\r' {
-            // CRLF: do not advance the column. The following '\n' resets it.
             continue;
         }
         if is_blocklisted(c) {

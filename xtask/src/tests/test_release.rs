@@ -47,8 +47,6 @@ fn clean_mock() -> MockReleaseSystemMock {
     mock
 }
 
-// ── suggest_next_version ──────────────────────────────────────────────────────
-
 #[test]
 fn test_suggest_next_version_minor_from_main() {
     let version = Version::parse("0.18.1").unwrap();
@@ -78,8 +76,6 @@ fn test_suggest_next_version_error_on_unknown_branch() {
     assert!(result.is_err());
 }
 
-// ── determine_release_type ────────────────────────────────────────────────────
-
 #[test]
 fn test_determine_release_type_major() {
     let current = Version::parse("1.0.0").unwrap();
@@ -100,8 +96,6 @@ fn test_determine_release_type_patch() {
     let next = Version::parse("1.0.1").unwrap();
     assert_eq!(determine_release_type(&current, &next), ReleaseType::Patch);
 }
-
-// ── set_cargo_toml_version ────────────────────────────────────────────────────
 
 #[test]
 fn test_set_cargo_toml_version_updates_version() {
@@ -138,8 +132,6 @@ fn test_set_cargo_toml_version_errors_when_version_absent() {
 
     assert!(result.is_err());
 }
-
-// ── prepare_release ───────────────────────────────────────────────────────────
 
 #[test]
 fn test_prepare_release_aborts_when_working_tree_dirty() {
@@ -295,8 +287,6 @@ fn test_prepare_release_minor_checks_out_remote_only_maintenance_branch() {
         .withf(|name| name == "0.19-maintenance")
         .times(1)
         .returning(|_| Ok(()));
-    // No push of the maintenance branch when it already exists on origin; the
-    // only push comes from `expect_minor_release_tail` for the release branch.
     expect_minor_release_tail(&mut mock);
 
     let result = prepare_release(&mock);
@@ -416,7 +406,6 @@ fn test_prepare_release_patch_from_main_uses_existing_maintenance_branch() {
     mock.expect_git_rev_list_count_ahead()
         .withf(|name| name == "0.19-maintenance")
         .returning(|_| Ok(0));
-    // No release-branch creation, no PR for a patch release.
     mock.expect_git_checkout_new_branch().never();
     mock.expect_gh_pr_create().never();
     mock.expect_write_cargo_toml()
@@ -508,8 +497,6 @@ fn test_prepare_release_happy_path_maintenance_branch() {
 
     assert!(result.is_ok());
 }
-
-// ── create_release_tag ────────────────────────────────────────────────────────
 
 #[test]
 fn test_create_release_tag_aborts_when_not_on_maintenance() {
