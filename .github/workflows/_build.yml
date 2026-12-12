@@ -1,6 +1,3 @@
-#
-#   cssh-rs Build
-#
 # Reusable workflow that compiles the workspace once per toolchain and
 # warms the caches every downstream job restores. Two builders because
 # cargo fingerprints by rustc version + RUSTFLAGS, so stable and nightly
@@ -100,7 +97,6 @@ jobs:
       # plain `cargo test --no-run`. `clean --workspace` first rebuilds our
       # crates from this commit's source (deps stay warm) so the tests job
       # reuses them without recompiling.
-      # `--with-pwsh-env-prefix` emits `$env:K=V` lines.
       - name: Build instrumented test binaries
         run: |
           $nightly = "${{ steps.nightly.outputs.version }}"

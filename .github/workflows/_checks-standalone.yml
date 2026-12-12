@@ -1,12 +1,3 @@
-#
-#   cssh-rs Standalone Checks
-#
-# Reusable workflow for checks that need no compiled Rust artifacts:
-# rustfmt, the Python automation and demo packages, and the portable-crate
-# cross-compile probes. Callers invoke this without `needs: build` so it
-# runs concurrently with `_build.yml` rather than waiting on it; the
-# build-dependent jobs live in `_shared-ci.yml`.
-
 name: Standalone Checks
 
 on:
@@ -94,9 +85,6 @@ jobs:
         working-directory: automation
         run: pytest
 
-  # Lint, format, type-check and test the Python demo package on
-  # windows-latest. Installs the automation library first so the demo's
-  # imports and type-checks resolve.
   demo-checks:
     runs-on: *runner-version
     steps:
@@ -120,17 +108,13 @@ jobs:
       - name: Pytest
         working-directory: demo
         run: pytest
-      # Validate the task suite resolves every keyword against the demo library
-      # without executing it (no real windows or binary needed).
       - name: Robot dry-run
         working-directory: demo
         run: robot --dryrun --output NONE --log NONE --report NONE suites/record_demo.robot
 
-  # Compile-only cross-checks for the portable crate subset on native
-  # runners. cssh-rs, cssh-rs-core, and cssh-rs-protocol are still
-  # Windows-tied (ported off the windows crate in M4/M5) and are excluded;
-  # the --exclude form fails loudly if a portable crate later grows a
-  # Windows dependency.
+  # cssh-rs, cssh-rs-core, and cssh-rs-protocol are still Windows-tied
+  # (ported off the windows crate in M4/M5) and are excluded; the --exclude
+  # form fails loudly if a portable crate later grows a Windows dependency.
   check-linux:
     runs-on: ubuntu-latest
     steps:

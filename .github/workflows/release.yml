@@ -1,10 +1,3 @@
-#
-#   cssh-rs Release Automation
-#
-# Triggered by tag pushes matching semantic version pattern.
-# Creates optimized release builds and draft GitHub releases.
-# Uses multi-runner approach: Windows for compilation, Ubuntu for packaging/API calls.
-
 name: Release
 
 on:
@@ -51,30 +44,25 @@ jobs:
         run: |
           VERSION="${{ github.ref_name }}"
 
-          # Conventional Rust CLI asset name: <name>-v<version>-<target-triple>.
           ASSET="cssh-rs-v${VERSION}-x86_64-pc-windows-msvc"
 
-          # Create package directory
           mkdir -p package
 
-          # Copy binary. The version is carried by the zip filename below;
-          # the executable inside the archive keeps its plain `cssh-rs.exe`
-          # name so users can drop it straight onto PATH.
+          # The version is carried by the zip filename below; the executable
+          # inside the archive keeps its plain `cssh-rs.exe` name so users can
+          # drop it straight onto PATH.
           cp artifacts/cssh-rs.exe package/cssh-rs.exe
 
-          # Copy documentation
           cp README.md package/
           cp LICENSE.txt package/
 
-          # Create zip archive with maximum compression
           (cd package && zip -9 "../${ASSET}.zip" ./*)
 
-          # Generate the SHA-256 checksum sibling. Run from the directory the
-          # zip lives in so the recorded filename is the bare basename, keeping
-          # `sha256sum -c ${ASSET}.zip.sha256` portable for downloaders.
+          # Run from the directory the zip lives in so the recorded filename is
+          # the bare basename, keeping `sha256sum -c ${ASSET}.zip.sha256`
+          # portable for downloaders.
           sha256sum "${ASSET}.zip" > "${ASSET}.zip.sha256"
 
-          # Get file size for logging
           SIZE=$(stat -c%s "${ASSET}.zip")
           echo "Package size: ${SIZE} bytes"
 
@@ -112,15 +100,12 @@ jobs:
 
             const version = '${{ github.ref_name }}';
 
-            // Read and process release template
             const templatePath = path.join(process.cwd(), 'templates', 'release_template.md');
             let releaseBody = fs.readFileSync(templatePath, 'utf8');
 
-            // Extract current version's changelog from CHANGELOG.md
             const changelogPath = path.join(process.cwd(), 'CHANGELOG.md');
             const changelogContent = fs.readFileSync(changelogPath, 'utf8');
 
-            // Parse changelog line by line to extract current version's content
             const lines = changelogContent.split('\n');
             let currentChangelog = 'No changelog entries found for this version.';
             let inTargetVersion = false;
@@ -129,29 +114,24 @@ jobs:
             for (let i = 0; i < lines.length; i++) {
               const line = lines[i];
 
-              // Check if this is the start of our target version
               if (line.startsWith('## ') && line.includes(version)) {
                 inTargetVersion = true;
-                continue; // Skip the version header line
+                continue;
               }
 
-              // Check if we've hit the next version (stop collecting)
               if (inTargetVersion && line.startsWith('## ')) {
                 break;
               }
 
-              // Collect lines for our target version
               if (inTargetVersion) {
                 changelogLines.push(line);
               }
             }
 
-            // Join the collected lines and trim
             if (changelogLines.length > 0) {
               currentChangelog = changelogLines.join('\n').trim();
             }
 
-            // Replace placeholders
             releaseBody = releaseBody.replace(/\{\{VERSION\}\}/g, version);
             releaseBody = releaseBody.replace(/\{\{CHANGELOG\}\}/g, currentChangelog);
 
@@ -159,7 +139,6 @@ jobs:
             console.log('Release body:');
             console.log(releaseBody);
 
-            // Create draft release
             const release = await github.rest.repos.createRelease({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -172,7 +151,6 @@ jobs:
 
             console.log('Draft release created:', release.data.html_url);
 
-            // Upload the zip and its SHA-256 checksum sibling.
             const asset = `cssh-rs-v${version}-x86_64-pc-windows-msvc`;
             const assets = [
               { name: `${asset}.zip`, contentType: 'application/zip' },

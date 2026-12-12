@@ -19,6 +19,6 @@ resolver = "2"
 version = "0.19.1"
 
 [profile.release]
-opt-level = "z"   # Optimize for size.
+opt-level = "z"
 lto = true
 codegen-units = 1
