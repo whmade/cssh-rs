@@ -49,7 +49,7 @@
 "cssh-rs-core/src/cli.rs" = 15
 "cssh-rs-core/src/client/mod.rs" = 14
 "cssh-rs-core/src/client/pty.rs" = 1
-"cssh-rs-core/src/daemon/mod.rs" = 65
+"cssh-rs-core/src/daemon/mod.rs" = 62
 "cssh-rs-core/src/lib.rs" = 4
 "cssh-rs-core/src/tests/client/test_mod.rs" = 45
 "cssh-rs-core/src/tests/daemon/test_mod.rs" = 55
