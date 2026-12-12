@@ -442,7 +442,6 @@ async fn execute_parsed_command<
                     parsed_args,
                 );
             } else {
-                // Show help for empty hosts
                 let _ = args_command.print_help();
             }
         }
@@ -472,12 +471,10 @@ async fn run_interactive_mode<
 
         match read_user_input(input) {
             Ok(Some(input_str)) => {
-                // Handle special commands first
                 if handle_special_commands(&input_str, args_command) {
                     continue;
                 }
 
-                // Parse the input as command line arguments
                 let input_args: Vec<&str> = input_str.split_whitespace().collect();
                 let mut full_args = vec![PACKAGE_NAME];
                 full_args.extend(input_args);
@@ -588,7 +585,6 @@ fn run_generate_config<O: Output, C: ConfigManager>(
         .store_config(&target_str, &config)
         .map_err(|err| return format!("Failed to write config to {target_str}: {err}"))?;
 
-    // canonicalize can fail on some filesystems; fall back to a lexical absolute path.
     let resolved = std::fs::canonicalize(&target_path)
         .or_else(|_| return std::path::absolute(&target_path))
         .map(|p| return p.to_string_lossy().into_owned())
@@ -623,7 +619,6 @@ pub async fn main<
     logger_initializer: &L,
     config_manager: &C,
 ) {
-    // CRITICAL: Check GUI launch BEFORE any output to console
     let launched_from_gui = is_launched_from_gui(windows_api);
 
     // Set DPI awareness programatically. Using the manifest is the recommended way
@@ -720,11 +715,9 @@ pub async fn main<
                 .await;
         }
         None => {
-            // If no hosts provided, show help and handle GUI vs console launch
             if args.hosts.is_empty() {
                 let _ = args_command.print_help();
 
-                // If launched from GUI, allow user to input arguments interactively
                 if launched_from_gui {
                     run_interactive_mode(
                         windows_api,

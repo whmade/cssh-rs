@@ -632,7 +632,7 @@ impl<'a> Daemon<'a> {
         );
         set_console_border_color(windows_api, COLORREF(0x000000FF));
 
-        toggle_processed_input_mode(windows_api); // Disable processed input mode
+        toggle_processed_input_mode(windows_api);
         if let Err(err) = windows_api.install_ctrl_break_handler() {
             warn!("Failed to install the Ctrl+Break handler: {}", err);
         }
@@ -670,7 +670,6 @@ impl<'a> Daemon<'a> {
             .await,
         ));
 
-        // Now that all clients started, focus the daemon console again.
         let daemon_console = windows_api.get_console_window();
         let _ = windows_api.bring_window_to_top(daemon_console, true);
 
@@ -714,7 +713,6 @@ impl<'a> Daemon<'a> {
             self.launch_named_pipe_servers(&sender, Arc::clone(clients)),
         ));
 
-        // Monitor client processes
         let clients_clone = Arc::clone(clients);
         let windows_api_clone = windows_api.clone();
         let sender_clone = sender.clone();
@@ -723,7 +721,7 @@ impl<'a> Daemon<'a> {
                 clients_clone.lock().unwrap().retain(|client| {
                     match windows_api_clone.get_exit_code(client.process_handle) {
                         Ok(exit_code) => return exit_code == STILL_ACTIVE.0 as u32,
-                        Err(_) => return false, // Process handle is invalid, remove client
+                        Err(_) => return false,
                     }
                 });
                 if clients_clone.lock().unwrap().is_empty() {
@@ -927,9 +925,6 @@ impl<'a> Daemon<'a> {
                     self.render_enable_disable_submenu(windows_api);
                 }
                 ControlModeAction::ToggleEnabled => {
-                    // Snapshot before flipping so each client toggles relative
-                    // to its own pre-loop state, not to writes this loop has
-                    // already made.
                     self.update_client_states(clients, |clients_guard| {
                         return clients_guard
                             .iter()
@@ -955,14 +950,11 @@ impl<'a> Daemon<'a> {
                 }
                 ControlModeAction::CreateWindows => {
                     clear_screen(windows_api);
-                    // TODO: make ESC abort
                     println!("Hostname(s) or cluster tag(s): (leave empty to abort)");
-                    toggle_processed_input_mode(windows_api); // As it was disabled before, this enables it again
+                    toggle_processed_input_mode(windows_api);
                     let mut hostnames = String::new();
                     match io::stdin().read_line(&mut hostnames) {
-                        Ok(2) => {
-                            // Empty input (only newline '\n')
-                        }
+                        Ok(2) => {}
                         Ok(_) => {
                             let number_of_existing_clients = clients.lock().unwrap().len();
                             let new_clients = launch_clients(
@@ -989,14 +981,13 @@ impl<'a> Daemon<'a> {
                             error!("{error}");
                         }
                     }
-                    toggle_processed_input_mode(windows_api); // Re-disable processed input mode.
+                    toggle_processed_input_mode(windows_api);
                     self.rearrange_client_windows(
                         windows_api,
                         &mut clients.lock().unwrap(),
                         workspace_area,
                     );
                     self.arrange_daemon_console(windows_api, workspace_area);
-                    // Focus the daemon console again.
                     let daemon_window = windows_api.get_console_window();
                     let _ = windows_api.bring_window_to_top(daemon_window, true);
                     self.quit_control_mode(windows_api);
@@ -1492,10 +1483,8 @@ async fn launch_clients<W: WindowsApi + 'static + Clone>(
     let len_hosts = hosts.len();
     let _guard = WindowsSettingsDefaultTerminalApplicationGuard::new();
 
-    // Create an Arc to share the windows_api across parallel tasks
     let windows_api_arc = Arc::new(windows_api.clone());
 
-    // Create tasks for each client launch using spawn_blocking to handle the synchronous operations
     let mut tasks = Vec::new();
 
     for (index, host) in hosts.into_iter().enumerate() {
@@ -1503,7 +1492,6 @@ async fn launch_clients<W: WindowsApi + 'static + Clone>(
         let workspace_area_client = *workspace_area;
         let windows_api_clone = Arc::clone(&windows_api_arc);
 
-        // Use spawn_blocking to run the synchronous launch_client_console in parallel
         let task = tokio::task::spawn_blocking(move || {
             let (window_handle, process_handle, process_id) = launch_client_console(
                 windows_api_clone.as_ref(),
@@ -1541,7 +1529,6 @@ async fn launch_clients<W: WindowsApi + 'static + Clone>(
         tasks.push(task);
     }
 
-    // Wait for all tasks to complete in parallel
     let mut results = Vec::new();
     for task in tasks {
         match task.await {
@@ -1550,7 +1537,6 @@ async fn launch_clients<W: WindowsApi + 'static + Clone>(
         }
     }
 
-    // Sort results by index to maintain order
     results.sort_by_key(|(index, _)| return *index);
 
     let mut clients = Clients::new();
@@ -1691,7 +1677,6 @@ async fn named_pipe_server_routine(
     receiver: &mut Receiver<ClientBroadcast>,
     clients: Arc<Mutex<Clients>>,
 ) {
-    // wait for a client to connect
     server.accept().await.unwrap_or_else(|err| {
         error!("{}", err);
         panic!("Timed out waiting for clients to connect to named pipe server",)
@@ -1725,8 +1710,6 @@ async fn named_pipe_server_routine(
                 "Named pipe server received unknown PID {} - daemon bookkeeping broken",
                 pid
             );
-            // In production this exits the daemon; in tests process::exit would kill
-            // the test runner, so we panic instead so tokio::spawn can catch it.
             #[cfg(not(test))]
             std::process::exit(1);
             #[cfg(test)]
@@ -1753,7 +1736,6 @@ async fn named_pipe_server_routine(
     let keep_alive = encode_frame(&DaemonToClient::KeepAlive, max_frame_len)
         .expect("A keep-alive is smaller than the Hello already sent");
 
-    // Initial state push - see fn docs.
     let initial_state = *state_receiver.borrow_and_update();
     if !send_message(
         &mut server,
@@ -1767,7 +1749,6 @@ async fn named_pipe_server_routine(
         return;
     }
 
-    // Initial highlight push - same rationale as the state push above.
     let initial_highlight = *highlight_receiver.borrow_and_update();
     if !send_message(
         &mut server,
@@ -1782,7 +1763,6 @@ async fn named_pipe_server_routine(
     }
 
     loop {
-        // Independent watch channels: `state_receiver` and `highlight_receiver` are forwarded over the pipe in whichever order this `select!` happens to pick them up, not the order the daemon-side senders fired.
         tokio::select! {
             biased;
             recv_result = receiver.recv() => {
@@ -1810,14 +1790,10 @@ async fn named_pipe_server_routine(
                 };
                 match broadcast {
                     ClientBroadcast::Keystroke(frame) => {
-                        // Copy out before any `.await` - `watch::Ref` is not `Send`.
                         let current_state = *state_receiver.borrow();
                         match current_state {
                             ClientState::Active => {}
                             ClientState::Disabled => {
-                                // Probe the pipe so a disabled client cannot hide a
-                                // disconnect under sustained input - the keep-alive
-                                // tick is starved while recv keeps yielding frames.
                                 if !probe_pipe_alive(&server, &keep_alive) {
                                     return;
                                 }
@@ -1836,8 +1812,6 @@ async fn named_pipe_server_routine(
                 }
             }
             changed_result = state_receiver.changed() => {
-                // Sender dropped - the daemon has removed this client from its
-                // bookkeeping, so there is nothing left to forward.
                 if changed_result.is_err() {
                     debug!("Client state sender dropped, stopping named pipe server routine");
                     return;
@@ -1854,7 +1828,6 @@ async fn named_pipe_server_routine(
                 }
             }
             changed_result = highlight_receiver.changed() => {
-                // Sender dropped - same rationale as the `state_receiver` arm.
                 if changed_result.is_err() {
                     debug!("Client highlight sender dropped, stopping named pipe server routine");
                     return;
@@ -2150,7 +2123,6 @@ fn defer_windows<W: WindowsApi>(windows_api: &W, clients: &[Client], daemon_hand
         restore_if_minimized(windows_api, client.window_handle, false);
         let _ = windows_api.bring_window_to_top(client.window_handle, false);
     }
-    // Raise the daemon last so it ends up on top and keeps keyboard focus.
     restore_if_minimized(windows_api, *daemon_handle, true);
     let _ = windows_api.bring_window_to_top(*daemon_handle, true);
 }

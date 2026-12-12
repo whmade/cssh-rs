@@ -46,11 +46,11 @@
 "automation/tests/test_sshd_fixture.py" = 1
 "automation/tests/test_sshd_fixture_integration.py" = 5
 "automation/tests/test_window_focus_integration.py" = 3
-"cssh-rs-core/src/cli.rs" = 15
-"cssh-rs-core/src/client/mod.rs" = 14
+"cssh-rs-core/src/cli.rs" = 8
+"cssh-rs-core/src/client/mod.rs" = 6
 "cssh-rs-core/src/client/pty.rs" = 1
-"cssh-rs-core/src/daemon/mod.rs" = 62
-"cssh-rs-core/src/lib.rs" = 4
+"cssh-rs-core/src/daemon/mod.rs" = 31
+"cssh-rs-core/src/lib.rs" = 1
 "cssh-rs-core/src/tests/client/test_mod.rs" = 45
 "cssh-rs-core/src/tests/daemon/test_mod.rs" = 55
 "cssh-rs-core/src/tests/daemon/test_workspace.rs" = 4

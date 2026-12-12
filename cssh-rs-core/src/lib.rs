@@ -106,8 +106,6 @@ impl Registry for DefaultRegistry {
     fn delete_registry_string_value(&self, path: &str, name: &str) -> bool {
         let key = match Hive::CurrentUser.open(path, Security::Read | Security::Write) {
             Ok(key) => key,
-            // A missing key means the value is already absent; any other error
-            // (access denied, transient failure) must not masquerade as success.
             Err(key::Error::NotFound(_, _)) => return true,
             Err(err) => {
                 warn!(
@@ -322,7 +320,6 @@ impl<R: Registry> Drop for WindowsSettingsDefaultTerminalApplicationGuard<R> {
         if !self.changed {
             return;
         }
-        // The guard created the startup key; deleting it removes the values too.
         if !self.key_existed {
             self.registry
                 .delete_registry_key(DEFAULT_TERMINAL_APP_REGISTRY_PATH);
