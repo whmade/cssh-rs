@@ -18,7 +18,7 @@ Before contributing code to cssh-rs, please ensure you understand and can meet t
 - **Testing Requirements**: All tests must pass (`cargo doc-tests && cargo test`)
 - **Code Quality**: Code must be formatted (`cargo fmt`) and pass linting (`cargo lint`)
 - **Backwards Compatibility**: Configuration changes must maintain backwards compatibility
-- **Comments**: Comments should explain *why*, not *what* - the code should be self-documenting
+- **No comments**: Code comments are banned; carry the why in names, tests, commit messages, or an ADR in `docs/adr/`. `cargo xtask check-comments` enforces this against the ratchet in `xtask/comment-baseline.toml`
 
 ### Behavioral Expectations
 
@@ -140,6 +140,7 @@ cssh-rs uses pre-commit git hooks to enforce code quality. These are automatical
 - Format your code with `cargo fmt`
 - Run linting with `cargo xtask cross-lint`
 - Check for forbidden Unicode with `cargo xtask check-typography`
+- Check that no file holds more comments than `xtask/comment-baseline.toml` allows with `cargo xtask check-comments`
 - Build the workspace, tests included, with `cargo xtask cross-build`; on a Windows x64 host with the MSVC toolchain the build leaves out xtask, which cannot relink itself while it runs
 - Generate documentation with `cargo xtask cross-doc`
 - On a Windows host, update README help output with `cargo xtask update-readme-help` if needed; other hosts skip this step and leave the README check to CI
