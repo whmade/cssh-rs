@@ -1,33 +1,3 @@
-// Social preview PNG generator.
-//
-// Runs inside the pinned `mcr.microsoft.com/playwright:<tag>` Docker image
-// invoked by `xtask/src/social_preview.rs`. The container's working
-// directory is the workspace root (bind-mounted from the host); template,
-// logo, and font paths are resolved relative to that CWD. `OUT_PATH` is
-// passed through from the Rust xtask and is typically an absolute
-// container path (for example, under `/workspace/...`).
-//
-// Inputs (environment):
-//   OUT_PATH      - output path for the PNG inside the container
-//                   filesystem (required, set by the Rust xtask; may be
-//                   absolute).
-//   GITHUB_TOKEN  - optional; enables authenticated GitHub API requests.
-//   GITHUB_OWNER  - defaults to "whmade".
-//   GITHUB_REPO   - defaults to "cssh-rs".
-//
-// Outputs:
-//   A 2560x1280 PNG (2x scale for sharp rendering) written to OUT_PATH.
-//
-// Design goals:
-//   - Fail loudly on any network, file, or Playwright error - no silent
-//     fallbacks. Unknown language colors are the one exception (warn +
-//     grey fallback). Missing language icons fall back to colored swatches.
-//   - No HTTP libraries - use Node's built-in `fetch`. Per run we make
-//     up to three + N outbound calls: GitHub repo metadata, GitHub
-//     language bytes, (on cache miss) the linguist colour map from
-//     ozh/github-colors, and up to N language icon fetches from
-//     cdn.simpleicons.org (each cached individually after first fetch).
-
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve, join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -58,16 +28,9 @@ const VIEWPORT = { width: 1280, height: 640 };
 // managing-your-repositorys-settings-and-features/customizing-your-
 // repository/customizing-your-repositorys-social-media-preview).
 const DEVICE_SCALE_FACTOR = 2;
-// Path (relative to the workspace root) where the linguist colour map is
-// cached after the first successful fetch. `target/` is gitignored, so
-// the cache is never committed. Delete the file to force a refresh.
 const LINGUIST_COLORS_CACHE = "target/social-preview/linguist-colors.json";
-// Directory for cached Simple Icons SVGs (one file per slug+colour combo).
 const ICON_CACHE_DIR = "target/social-preview/icon-cache";
 
-// Maps GitHub linguist language names to Simple Icons slugs.
-// Only languages that have a matching Simple Icons entry need an entry
-// here - missing languages gracefully fall back to a colored swatch.
 const LANGUAGE_ICON_SLUGS = {
   Rust: "rust",
   JavaScript: "javascript",
@@ -171,7 +134,6 @@ function buildLanguages(bytesByLang, colorsByLang) {
       iconDataUri: null,
     });
   }
-  // Normalise to sum to exactly 100 after rounding drift.
   const sum = result.reduce((a, b) => a + b.pct, 0);
   if (sum > 0) {
     const scale = 100 / sum;
@@ -179,8 +141,6 @@ function buildLanguages(bytesByLang, colorsByLang) {
       e.pct = Math.round(e.pct * scale * 10) / 10;
     });
   }
-  // Drop entries that rounded to zero - they contribute no visible
-  // segment and just clutter the legend.
   return result.filter((e) => e.pct > 0);
 }
 
@@ -318,10 +278,6 @@ async function main() {
       deviceScaleFactor: DEVICE_SCALE_FACTOR,
     });
     const page = await context.newPage();
-    // Capture browser-side exceptions (template script errors, broken
-    // data URIs, etc.) so a silent failure in the inline <script> in
-    // templates/social-preview.html fails the build instead of silently
-    // writing an incomplete card.
     let pageError = null;
     page.on("pageerror", (err) => {
       pageError = err;

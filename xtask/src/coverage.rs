@@ -151,7 +151,6 @@ pub fn run_coverage<S: CoverageSystem>(system: &S) -> Result<()> {
     log::info!("Using nightly toolchain: {toolchain}");
     let ignore_regex = system.read_ignore_regex_file()?;
 
-    // Ensure toolchain is installed.
     let installed = system.list_installed_toolchains()?;
     if installed.lines().any(|line| line.starts_with(&toolchain)) {
         log::info!("Toolchain already installed");
@@ -160,11 +159,9 @@ pub fn run_coverage<S: CoverageSystem>(system: &S) -> Result<()> {
         system.install_toolchain(&toolchain)?;
     }
 
-    // Clean previous coverage data.
     log::info!("Cleaning previous coverage data");
     system.run_cargo_llvm_cov(&toolchain, &args(&["clean", "--workspace"]))?;
 
-    // Run tests with coverage instrumentation.
     log::info!("Running tests with coverage");
     system.run_cargo_llvm_cov(
         &toolchain,
@@ -177,7 +174,6 @@ pub fn run_coverage<S: CoverageSystem>(system: &S) -> Result<()> {
         ]),
     )?;
 
-    // Generate Cobertura XML report.
     log::info!("Generating Cobertura XML report");
     system.run_cargo_llvm_cov(
         &toolchain,
@@ -191,7 +187,6 @@ pub fn run_coverage<S: CoverageSystem>(system: &S) -> Result<()> {
         ]),
     )?;
 
-    // Generate HTML report.
     log::info!("Generating HTML report");
     system.run_cargo_llvm_cov(
         &toolchain,

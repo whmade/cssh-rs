@@ -210,8 +210,6 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            // {:#} prints the full anyhow error chain. TermLogger colors
-            // the ERROR level red on TTYs and emits plain text on non-TTYs.
             log::error!("{err:#}");
             ExitCode::FAILURE
         }
