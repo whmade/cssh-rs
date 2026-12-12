@@ -241,7 +241,8 @@ and justify it in the commit message, so the reviewer signs it off.
 ## Testing
 
 - **Naming**: `test_*.rs` files in `cssh-rs-core/src/tests/`, descriptive test function names
-- **Pattern**: Arrange-Act-Assert for all tests
+- **Pattern**: Arrange-Act-Assert for all tests, with a blank line between
+  the three phases
 - **Mocking**: Use `mockall` for all Windows API interactions - tests must have zero side-effects on the system
 - **No external state**: tests must not modify registry, filesystem, or process state
 

@@ -37,7 +37,6 @@ fn expect_env(
 
 #[test]
 fn test_full_env_runs_both_git_commands() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockWorktreeTeardownSystemMock::new();
     expect_env(
@@ -55,10 +54,8 @@ fn test_full_env_runs_both_git_commands() {
         Ok(0)
     });
 
-    // Act
     let result = worktree_teardown(&mock);
 
-    // Assert
     assert!(result.is_ok());
     let calls = calls.lock().unwrap();
     assert_eq!(calls.len(), 2);
@@ -79,7 +76,6 @@ fn test_full_env_runs_both_git_commands() {
 
 #[test]
 fn test_nonzero_exit_logs_and_continues() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockWorktreeTeardownSystemMock::new();
     expect_env(
@@ -97,10 +93,8 @@ fn test_nonzero_exit_logs_and_continues() {
         Ok(1)
     });
 
-    // Act
     let result = worktree_teardown(&mock);
 
-    // Assert
     assert!(result.is_ok());
     assert_eq!(*invocations.lock().unwrap(), 2);
     testing_logger::validate(|logs| {
@@ -116,7 +110,6 @@ fn test_nonzero_exit_logs_and_continues() {
 
 #[test]
 fn test_missing_worktree_path_skips_detach() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockWorktreeTeardownSystemMock::new();
     expect_env(&mut mock, None, Some("/tmp/source"), Some("feature/x"));
@@ -128,10 +121,8 @@ fn test_missing_worktree_path_skips_detach() {
         Ok(0)
     });
 
-    // Act
     let result = worktree_teardown(&mock);
 
-    // Assert
     assert!(result.is_ok());
     let calls = calls.lock().unwrap();
     assert_eq!(calls.len(), 1);
@@ -145,7 +136,6 @@ fn test_missing_worktree_path_skips_detach() {
 
 #[test]
 fn test_missing_branch_or_source_skips_branch_delete() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockWorktreeTeardownSystemMock::new();
     expect_env(&mut mock, Some("/tmp/worktree"), Some("/tmp/source"), None);
@@ -157,10 +147,8 @@ fn test_missing_branch_or_source_skips_branch_delete() {
         Ok(0)
     });
 
-    // Act
     let result = worktree_teardown(&mock);
 
-    // Assert
     assert!(result.is_ok());
     let calls = calls.lock().unwrap();
     assert_eq!(calls.len(), 1);
@@ -176,7 +164,6 @@ fn test_missing_branch_or_source_skips_branch_delete() {
 
 #[test]
 fn test_run_git_spawn_failure_logs_and_continues() {
-    // Arrange
     testing_logger::setup();
     let mut mock = MockWorktreeTeardownSystemMock::new();
     expect_env(
@@ -193,10 +180,8 @@ fn test_run_git_spawn_failure_logs_and_continues() {
         Err(anyhow::anyhow!("git binary missing"))
     });
 
-    // Act
     let result = worktree_teardown(&mock);
 
-    // Assert
     assert!(result.is_ok());
     assert_eq!(*invocations.lock().unwrap(), 2);
     testing_logger::validate(|logs| {

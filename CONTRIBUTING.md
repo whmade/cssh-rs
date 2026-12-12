@@ -238,7 +238,7 @@ cssh-rs has no integration tests (yet). The following applies to unit tests.
 
 - **Tests in `cssh-rs-core/src/tests/`** with `test_*.rs` naming convention
 - **Use `mockall`** for Windows API mocking
-- **Follow Arrange-Act-Assert** pattern
+- **Follow Arrange-Act-Assert** pattern, with a blank line between the phases
 - **Use descriptive test names** that explain what is being tested
 - **No side effects** - all external interactions must be mocked
 

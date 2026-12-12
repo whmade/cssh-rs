@@ -44,7 +44,6 @@ fn make_mock_with_layout(
 
 #[test]
 fn test_missing_token_file_is_noop() {
-    // Arrange
     testing_logger::setup();
     let (mut mock, source, _cwd) =
         make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
@@ -54,10 +53,8 @@ fn test_missing_token_file_is_noop() {
         .returning(|_| Ok(None));
     mock.expect_write_settings().never();
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(result.is_ok());
     testing_logger::validate(|logs| {
         assert_eq!(logs.len(), 1);
@@ -77,7 +74,6 @@ fn test_missing_token_file_is_noop() {
 
 #[test]
 fn test_valid_fine_grained_token_writes_expected_json() {
-    // Arrange
     let token = "github_pat_ABCDEF1234567890";
     let (mut mock, source, cwd) = make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
     let expected_token_path = source.join(".paseo").join("gh-token");
@@ -97,10 +93,8 @@ fn test_valid_fine_grained_token_writes_expected_json() {
             Ok(())
         });
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(result.is_ok());
     let (_, contents) = written
         .lock()
@@ -115,7 +109,6 @@ fn test_valid_fine_grained_token_writes_expected_json() {
 
 #[test]
 fn test_whitespace_in_token_is_trimmed() {
-    // Arrange
     let (mut mock, _source, _cwd) =
         make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
     mock.expect_read_token_file()
@@ -130,10 +123,8 @@ fn test_whitespace_in_token_is_trimmed() {
             Ok(())
         });
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(result.is_ok());
     let contents = written
         .lock()
@@ -174,10 +165,8 @@ fn test_classic_token_is_accepted_with_warning() {
             Ok(())
         });
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(
         result.is_ok(),
         "classic tokens must be accepted: {result:?}"
@@ -237,10 +226,8 @@ fn test_oauth_token_is_accepted_with_warning() {
             Ok(())
         });
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(result.is_ok(), "OAuth tokens must be accepted: {result:?}");
     let contents = written
         .lock()
@@ -284,10 +271,8 @@ fn test_unrecognized_prefix_is_rejected() {
         .returning(|_| Ok(Some("random_not_a_github_token".to_owned())));
     mock.expect_write_settings().never();
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     let err = result.expect_err("unrecognized prefixes must be rejected");
     let msg = err.to_string();
     assert!(
@@ -312,10 +297,8 @@ fn test_token_with_invalid_characters_is_rejected() {
         .returning(|_| Ok(Some("github_pat_AB\"injection".to_owned())));
     mock.expect_write_settings().never();
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     let err = result.expect_err("tokens with invalid characters must be rejected");
     let msg = err.to_string();
     assert!(
@@ -326,24 +309,20 @@ fn test_token_with_invalid_characters_is_rejected() {
 
 #[test]
 fn test_empty_token_file_is_rejected() {
-    // Arrange
     let (mut mock, _source, _cwd) =
         make_mock_with_layout("C:\\src", "C:\\worktree", Some("C:\\src"));
     mock.expect_read_token_file()
         .returning(|_| Ok(Some("   \n\t".to_owned())));
     mock.expect_write_settings().never();
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     let err = result.expect_err("empty token files must be rejected");
     assert!(err.to_string().contains("empty"));
 }
 
 #[test]
 fn test_missing_env_var_falls_back_to_current_dir() {
-    // Arrange
     let (mut mock, _source, cwd) = make_mock_with_layout("C:\\unused", "C:\\fallback", None);
     let expected_token_path = cwd.join(".paseo").join("gh-token");
     mock.expect_read_token_file()
@@ -351,9 +330,7 @@ fn test_missing_env_var_falls_back_to_current_dir() {
         .returning(|_| Ok(None));
     mock.expect_write_settings().never();
 
-    // Act
     let result = inject_agent_token(&mock);
 
-    // Assert
     assert!(result.is_ok());
 }

@@ -27,17 +27,14 @@ const XDG_DATA_DIR: &str = if cfg!(windows) {
 
 #[test]
 fn test_vm_start_on_windows_host_errors_without_touching_docker() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "windows");
     mock.expect_is_executable_in_path().never();
     mock.expect_list_containers().never();
     mock.expect_run_docker().never();
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("windows"),
@@ -51,17 +48,14 @@ fn test_vm_start_on_windows_host_errors_without_touching_docker() {
 
 #[test]
 fn test_vm_start_on_macos_host_errors_without_touching_docker() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "macos");
     mock.expect_is_executable_in_path().never();
     mock.expect_list_containers().never();
     mock.expect_run_docker().never();
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("macos"), "error did not name the host: {err}");
     assert!(err.contains(TRIPLE), "error did not name the target: {err}");
@@ -103,13 +97,10 @@ fn start_error(mut mock: MockSystem) -> String {
 
 #[test]
 fn test_vm_start_names_missing_docker() {
-    // Arrange
     let mock = prerequisite_mock(&["docker"], false, true);
 
-    // Act
     let err = start_error(mock);
 
-    // Assert
     assert!(err.contains("Docker"), "error did not name Docker: {err}");
     assert!(
         err.contains("docs.docker.com"),
@@ -119,13 +110,10 @@ fn test_vm_start_names_missing_docker() {
 
 #[test]
 fn test_vm_start_names_unreachable_docker_daemon() {
-    // Arrange
     let mock = prerequisite_mock(&[], false, true);
 
-    // Act
     let err = start_error(mock);
 
-    // Assert
     assert!(
         err.contains("daemon"),
         "error did not name the Docker daemon: {err}"
@@ -138,13 +126,10 @@ fn test_vm_start_names_unreachable_docker_daemon() {
 
 #[test]
 fn test_vm_start_names_missing_kvm() {
-    // Arrange
     let mock = prerequisite_mock(&[], true, false);
 
-    // Act
     let err = start_error(mock);
 
-    // Assert
     assert!(err.contains("KVM"), "error did not name KVM: {err}");
     assert!(
         err.contains("/dev/kvm"),
@@ -154,13 +139,10 @@ fn test_vm_start_names_missing_kvm() {
 
 #[test]
 fn test_vm_start_names_missing_ssh_tools() {
-    // Arrange
     let mock = prerequisite_mock(&["scp", "ssh-keygen"], true, true);
 
-    // Act
     let err = start_error(mock);
 
-    // Assert
     assert!(err.contains("OpenSSH"), "error did not name OpenSSH: {err}");
     assert!(
         err.contains("scp, ssh-keygen"),
@@ -174,13 +156,10 @@ fn test_vm_start_names_missing_ssh_tools() {
 
 #[test]
 fn test_vm_start_names_every_missing_prerequisite_at_once() {
-    // Arrange
     let mock = prerequisite_mock(&["docker", "ssh"], false, false);
 
-    // Act
     let err = start_error(mock);
 
-    // Assert
     for name in ["Docker", "KVM", "OpenSSH"] {
         assert!(err.contains(name), "error did not name {name}: {err}");
     }
@@ -235,16 +214,13 @@ fn accept_ssh(mock: &mut MockSystem) {
 
 #[test]
 fn test_vm_start_installs_windows_on_first_use() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, false);
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(files.get(KEY).is_some(), "no SSH key was generated");
     assert_eq!(
@@ -294,7 +270,6 @@ fn test_vm_start_installs_windows_on_first_use() {
 
 #[test]
 fn test_vm_start_reuses_a_vm_another_run_launched_while_it_waited() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (PUBLIC_KEY, "ssh-ed25519 KEY")]);
     let mut mock = vm_mock(&docker, &files, true);
@@ -308,10 +283,8 @@ fn test_vm_start_reuses_a_vm_another_run_launched_while_it_waited() {
             Ok(())
         });
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(
         docker.calls().is_empty(),
@@ -322,16 +295,13 @@ fn test_vm_start_reuses_a_vm_another_run_launched_while_it_waited() {
 
 #[test]
 fn test_vm_start_reuses_the_installed_disk() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (PUBLIC_KEY, "ssh-ed25519 OLD")]);
     let mut mock = vm_mock(&docker, &files, true);
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["run"]);
     assert_eq!(files.get(KEY).as_deref(), Some("PRIVATE"));
@@ -339,16 +309,13 @@ fn test_vm_start_reuses_the_installed_disk() {
 
 #[test]
 fn test_vm_start_refuses_a_disk_whose_key_is_gone() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, true);
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("docker volume rm cssh-rs-windows-vm"),
@@ -359,16 +326,13 @@ fn test_vm_start_refuses_a_disk_whose_key_is_gone() {
 
 #[test]
 fn test_vm_start_claims_a_running_vm_that_cross_test_started() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (AUTO_STOP, "")]);
     let mut mock = vm_mock(&docker, &files, true);
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(docker.calls().is_empty(), "{:?}", docker.calls());
     assert_eq!(
@@ -380,23 +344,19 @@ fn test_vm_start_claims_a_running_vm_that_cross_test_started() {
 
 #[test]
 fn test_vm_start_replaces_a_stopped_container() {
-    // Arrange
     let docker = FakeDocker::new(Some("exited"));
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (PUBLIC_KEY, "ssh-ed25519 KEY")]);
     let mut mock = vm_mock(&docker, &files, true);
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["rm", "run"]);
 }
 
 #[test]
 fn test_vm_start_fails_when_the_container_stops_before_ssh_comes_up() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (PUBLIC_KEY, "ssh-ed25519 KEY")]);
     let mut mock = vm_mock(&docker, &files, true);
@@ -408,10 +368,8 @@ fn test_vm_start_fails_when_the_container_stops_before_ssh_comes_up() {
     });
     mock.expect_now().returning(Instant::now);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("docker logs cssh-rs-windows-vm"),
@@ -421,17 +379,14 @@ fn test_vm_start_fails_when_the_container_stops_before_ssh_comes_up() {
 
 #[test]
 fn test_vm_start_waits_two_hours_for_a_first_install() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, false);
     free_launch_lock(&mut mock);
     refuse_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("did not accept SSH within 120 minutes"),
@@ -441,17 +396,14 @@ fn test_vm_start_waits_two_hours_for_a_first_install() {
 
 #[test]
 fn test_vm_start_gives_up_on_an_installed_vm_after_fifteen_minutes() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[(KEY, "PRIVATE"), (PUBLIC_KEY, "ssh-ed25519 KEY")]);
     let mut mock = vm_mock(&docker, &files, true);
     free_launch_lock(&mut mock);
     refuse_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("did not accept SSH within 15 minutes"),
@@ -474,7 +426,6 @@ fn test_vm_start_gives_up_on_an_installed_vm_after_fifteen_minutes() {
 
 #[test]
 fn test_vm_start_keeps_its_files_under_xdg_data_home() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock_with_env(&docker, &files, false, XDG_DATA_DIR, |key| match key {
@@ -489,10 +440,8 @@ fn test_vm_start_keeps_its_files_under_xdg_data_home() {
     mock.expect_ssh_ready().returning(|_| true);
     mock.expect_now().returning(Instant::now);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(
         files
@@ -505,7 +454,6 @@ fn test_vm_start_keeps_its_files_under_xdg_data_home() {
 
 #[test]
 fn test_vm_start_ignores_a_relative_xdg_data_home() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock_with_env(&docker, &files, false, DATA_DIR, |key| match key {
@@ -515,10 +463,8 @@ fn test_vm_start_ignores_a_relative_xdg_data_home() {
     });
     accept_ssh(&mut mock);
 
-    // Act
     let result = start(&mock, Target::X86_64PcWindowsMsvc);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(
         files.get(KEY).is_some(),
@@ -528,16 +474,13 @@ fn test_vm_start_ignores_a_relative_xdg_data_home() {
 
 #[test]
 fn test_vm_stop_shuts_down_and_removes_a_running_vm() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[(AUTO_STOP, "")]);
     let mut mock = vm_mock(&docker, &files, true);
     vm_in_use(&mut mock, false);
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["stop", "rm"]);
     assert_eq!(files.get(AUTO_STOP), None);
@@ -545,16 +488,13 @@ fn test_vm_stop_shuts_down_and_removes_a_running_vm() {
 
 #[test]
 fn test_vm_stop_refuses_while_a_cross_test_uses_the_vm() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, true);
     vm_in_use(&mut mock, true);
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("--force"),
@@ -565,23 +505,19 @@ fn test_vm_stop_refuses_while_a_cross_test_uses_the_vm() {
 
 #[test]
 fn test_vm_stop_with_force_stops_a_vm_in_use() {
-    // Arrange
     let docker = FakeDocker::new(Some("running"));
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, true);
     vm_in_use(&mut mock, true);
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, true);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["stop", "rm"]);
 }
 
 #[test]
 fn test_vm_stop_with_force_removes_the_marker_before_it_looks_at_the_vm() {
-    // Arrange
     let mut mock = prerequisite_mock(&[], true, true);
     mock.expect_env_var()
         .returning(|key| (key == "HOME").then(|| "/home/dev".to_owned()));
@@ -602,73 +538,59 @@ fn test_vm_stop_with_force_removes_the_marker_before_it_looks_at_the_vm() {
         .in_sequence(&mut order)
         .returning(|_| Ok(()));
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, true);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
 }
 
 #[test]
 fn test_vm_stop_does_nothing_without_a_vm() {
-    // Arrange
     let docker = FakeDocker::new(None);
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, true);
     vm_in_use(&mut mock, false);
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert!(docker.calls().is_empty(), "{:?}", docker.calls());
 }
 
 #[test]
 fn test_vm_stop_removes_an_exited_container() {
-    // Arrange
     let docker = FakeDocker::new(Some("exited"));
     let files = FakeFiles::new(&[]);
     let mut mock = vm_mock(&docker, &files, true);
     vm_in_use(&mut mock, false);
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(docker.subcommands(), ["rm"]);
 }
 
 #[test]
 fn test_vm_stop_on_macos_host_errors_without_touching_docker() {
-    // Arrange
     let mut mock = MockSystem::new();
     mock.expect_host_os().returning(|| "macos");
     mock.expect_is_executable_in_path().never();
     mock.expect_list_containers().never();
     mock.expect_run_docker().never();
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(err.contains("macos"), "error did not name the host: {err}");
 }
 
 #[test]
 fn test_vm_stop_names_missing_docker() {
-    // Arrange
     let mut mock = prerequisite_mock(&["docker"], false, true);
     mock.expect_list_containers().never();
     mock.expect_run_docker().never();
 
-    // Act
     let result = stop(&mock, Target::X86_64PcWindowsMsvc, false);
 
-    // Assert
     let err = result.unwrap_err().to_string();
     assert!(
         err.contains("docs.docker.com"),
