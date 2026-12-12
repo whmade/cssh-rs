@@ -188,9 +188,6 @@ fn test_golden_message_catalog() {
             SignalKind::Interrupt => "interrupt": SignalKind::Interrupt,
         });
 
-        // Encoding details not tied to a single variant: the optional `text`
-        // field (IME / dead-key composed input, multi-byte UTF-8) and a
-        // multi-bit `Modifiers` value.
         insta::assert_snapshot!(
             "dtc_input_key_modifiers_text",
             golden(&DaemonToClient::Input {

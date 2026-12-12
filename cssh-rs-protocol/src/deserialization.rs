@@ -28,19 +28,13 @@ pub fn deserialize_key_event_record_0(slice: &[u8]) -> KEY_EVENT_RECORD_0 {
 /// Panics if reconstruction fails.
 pub fn deserialize_key_event_record(slice: &[u8]) -> KEY_EVENT_RECORD {
     return KEY_EVENT_RECORD {
-        // KeyDown (1 byte)
         bKeyDown: BOOL::from(slice[0] != 0),
-        // RepeatCount (2 bytes LE)
         wRepeatCount: u16::from_le_bytes([slice[1], slice[2]]),
-        // VirtualKeyCode (2 bytes LE)
         wVirtualKeyCode: u16::from_le_bytes([slice[3], slice[4]]),
-        // VirtualScanCode (2 bytes LE)
         wVirtualScanCode: u16::from_le_bytes([slice[5], slice[6]]),
-        // UnicodeChar (2 bytes LE)
         uChar: KEY_EVENT_RECORD_0 {
             UnicodeChar: u16::from_le_bytes([slice[7], slice[8]]),
         },
-        // ControlKeyState (4 bytes LE)
         dwControlKeyState: u32::from_le_bytes([slice[9], slice[10], slice[11], slice[12]]),
     };
 }
@@ -144,7 +138,6 @@ pub fn parse_daemon_to_client_messages(buffer: &[u8]) -> (Vec<DaemonToClientMess
                 let payload_start = pos + 1;
                 let payload_end = payload_start + SERIALIZED_INPUT_RECORD_0_LENGTH;
                 if buffer.len() < payload_end {
-                    // Trailing partial frame; stop and return it as remainder.
                     break;
                 }
                 let record = deserialize_input_record_0(&buffer[payload_start..payload_end]);
@@ -154,7 +147,6 @@ pub fn parse_daemon_to_client_messages(buffer: &[u8]) -> (Vec<DaemonToClientMess
             TAG_STATE_CHANGE => {
                 let payload_index = pos + 1;
                 if buffer.len() <= payload_index {
-                    // Trailing partial frame; stop and return it as remainder.
                     break;
                 }
                 let state = deserialize_client_state(buffer[payload_index]);
@@ -164,7 +156,6 @@ pub fn parse_daemon_to_client_messages(buffer: &[u8]) -> (Vec<DaemonToClientMess
             TAG_HIGHLIGHT => {
                 let payload_index = pos + 1;
                 if buffer.len() <= payload_index {
-                    // Trailing partial frame; stop and return it as remainder.
                     break;
                 }
                 let highlighted = deserialize_highlight(buffer[payload_index]);

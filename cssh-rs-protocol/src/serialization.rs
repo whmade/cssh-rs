@@ -20,22 +20,16 @@ pub fn serialize_key_event_record_0(record: &KEY_EVENT_RECORD_0) -> Vec<u8> {
 pub fn serialize_key_event_record(record: &KEY_EVENT_RECORD) -> Vec<u8> {
     let mut buf = Vec::with_capacity(SERIALIZED_INPUT_RECORD_0_LENGTH);
 
-    // KeyDown as u8 (1 byte)
     buf.push(if record.bKeyDown.as_bool() { 1u8 } else { 0u8 });
 
-    // RepeatCount as u16 LE (2 bytes)
     buf.extend_from_slice(&record.wRepeatCount.to_le_bytes());
 
-    // VirtualKeyCode as u16 LE (2 bytes)
     buf.extend_from_slice(&record.wVirtualKeyCode.to_le_bytes());
 
-    // VirtualScanCode as u16 LE (2 bytes)
     buf.extend_from_slice(&record.wVirtualScanCode.to_le_bytes());
 
-    // UnicodeChar as u16 LE (2 bytes)
     buf.extend_from_slice(&unsafe { record.uChar.UnicodeChar }.to_le_bytes());
 
-    // ControlKeyState as u32 LE (4 bytes)
     buf.extend_from_slice(&record.dwControlKeyState.to_le_bytes());
 
     return buf;
