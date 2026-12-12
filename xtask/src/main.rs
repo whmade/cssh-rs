@@ -6,6 +6,7 @@
 #![cfg_attr(coverage_nightly, feature(coverage_attribute))]
 
 mod changelog;
+mod comments;
 mod coverage;
 mod cross_build;
 mod cross_test;
@@ -82,6 +83,18 @@ enum Command {
     /// Scan tracked text files for forbidden decorative Unicode
     /// punctuation and fail with a list of offending locations.
     CheckTypography,
+    /// Fail when a tracked source file holds more code comments than
+    /// `xtask/comment-baseline.toml` allows, or fewer than it records.
+    CheckComments {
+        /// Rewrite the baseline to the current counts. Refuses to raise
+        /// any count; creates the baseline when none exists.
+        #[arg(long, conflicts_with = "list")]
+        update_baseline: bool,
+        /// Print every counted comment as `path:line: text` instead of
+        /// checking the baseline.
+        #[arg(long)]
+        list: bool,
+    },
     /// Tear down a paseo worktree: detach `HEAD` in the worktree and
     /// force-delete its branch from the source checkout. Reads
     /// `PASEO_WORKTREE_PATH`, `PASEO_SOURCE_CHECKOUT_PATH`, and
@@ -239,6 +252,19 @@ fn run() -> Result<()> {
         }
         Command::CheckTypography => {
             typography::check_typography(&typography::RealSystem)?;
+        }
+        Command::CheckComments {
+            update_baseline,
+            list,
+        } => {
+            let system = comments::RealSystem::new()?;
+            if list {
+                print!("{}", comments::list_comments(&system)?);
+            } else if update_baseline {
+                comments::update_comment_baseline(&system)?;
+            } else {
+                comments::check_comments(&system)?;
+            }
         }
         Command::WorktreeTeardown => {
             worktree_teardown::worktree_teardown(&worktree_teardown::RealSystem)?;

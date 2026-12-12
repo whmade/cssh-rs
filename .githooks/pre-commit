@@ -19,6 +19,7 @@ target=x86_64-pc-windows-msvc
 cargo fmt
 cargo xtask cross-lint "$target"
 cargo xtask check-typography
+cargo xtask check-comments
 cargo xtask cross-build "$target" -- --workspace --all-targets
 cargo xtask cross-doc "$target"
 case "$(uname -s)" in

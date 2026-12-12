@@ -187,3 +187,15 @@ jobs:
         with: *target-cache-stable
       - name: Run check-typography
         run: cargo xtask check-typography
+
+  check-comments:
+    runs-on: *runner-version
+    steps:
+      - uses: *checkout-action
+        with: *checkout-with
+      - uses: *rust-cache-action
+        with: *rust-cache-stable
+      - uses: *target-cache
+        with: *target-cache-stable
+      - name: Run check-comments
+        run: cargo xtask check-comments
