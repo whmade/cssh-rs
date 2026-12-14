@@ -33,6 +33,9 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
+  rust-checks:
+    uses: ./.github/workflows/rust-checks.yml
+
   ci:
     needs: build
     uses: ./.github/workflows/_shared-ci.yml

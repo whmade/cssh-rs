@@ -16,35 +16,17 @@ env:
   CARGO_INCREMENTAL: 0
 
 jobs:
-  check-lint:
+  tests:
+    timeout-minutes: 8
     runs-on: &runner-version windows-latest
     steps:
       - uses: &checkout-action actions/checkout@v7.0.1
         with: &checkout-with
           ref: ${{ inputs.ref }}
       - uses: &rust-cache-action Swatinem/rust-cache@v2
-        with: &rust-cache-stable
-          shared-key: stable
-      - uses: &target-cache actions/cache/restore@v6.1.0
-        with: &target-cache-stable
-          path: target
-          key: ${{ runner.os }}-target-stable-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-target-stable-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}-
-            ${{ runner.os }}-target-stable-
-      - name: Run linter
-        run: cargo lint
-
-  tests:
-    timeout-minutes: 8
-    runs-on: *runner-version
-    steps:
-      - uses: *checkout-action
-        with: *checkout-with
-      - uses: *rust-cache-action
         with:
           shared-key: nightly
-      - uses: *target-cache
+      - uses: &target-cache actions/cache/restore@v6.1.0
         id: target-cache
         with:
           path: target
@@ -139,9 +121,15 @@ jobs:
       - uses: *checkout-action
         with: *checkout-with
       - uses: *rust-cache-action
-        with: *rust-cache-stable
+        with: &rust-cache-stable
+          shared-key: stable
       - uses: *target-cache
-        with: *target-cache-stable
+        with: &target-cache-stable
+          path: target
+          key: ${{ runner.os }}-target-stable-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-target-stable-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}-
+            ${{ runner.os }}-target-stable-
       - name: Run tests docs
         run: cargo doc-tests
 

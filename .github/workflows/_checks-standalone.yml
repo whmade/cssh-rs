@@ -16,20 +16,12 @@ env:
   CARGO_INCREMENTAL: 0
 
 jobs:
-  check-format:
+  automation-lint:
     runs-on: &runner-version windows-latest
     steps:
       - uses: &checkout-action actions/checkout@v7.0.1
         with: &checkout-with
           ref: ${{ inputs.ref }}
-      - name: Check format
-        run: cargo fmt -- --check
-
-  automation-lint:
-    runs-on: *runner-version
-    steps:
-      - uses: *checkout-action
-        with: *checkout-with
       - &read-python
         name: Read python version
         id: python
