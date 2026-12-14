@@ -46,3 +46,8 @@ exceptions:
       Renovate bumps the tool versions pinned in .config/ and
       _shared-ci.yml through regex managers; Dependabot has no
       equivalent
+  - check: setting:has_projects
+    expected: true
+    reason: >-
+      The "cssh-rs v1 Roadmap" board, whmade project 1, is linked here and
+      AGENTS.md adds roadmap issues to it
