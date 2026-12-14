@@ -5,9 +5,9 @@ Use the `gh` CLI for all operations.
 
 ## Draft gate
 
-The repo is public, so every text a skill writes to GitHub (issue, comment,
-edit of a body or title) passes through a draft first. Writes without text
-(labels, assignees, closing, the board) skip it.
+Every text a skill writes to GitHub (issue, comment, edit of a body or
+title) passes through a draft first. Writes without text (labels,
+assignees, closing) skip it.
 
 1. Write the exact text to publish to `.scratch/<slug>/` in the current
    worktree: `spec.md` for a spec, `issues/<NN>-<slug>.md` per ticket
@@ -15,8 +15,8 @@ edit of a body or title) passes through a draft first. Writes without text
    `edits/<NN>-<slug>.md` per body edit (the issue's full new body).
    Everything else goes in `.scratch/<slug>/index.md`, one entry per
    draft, so it is approved with the text: an issue's title, labels,
-   milestone, parent, and blockers; the issue a comment or edit targets;
-   a new title.
+   parent, and blockers; the issue a comment or edit targets; a new
+   title.
 2. Show the index and the drafts and revise them for as many rounds as the
    user asks; only an explicit approval to publish ends the loop.
 3. Publish each file as is (`--body-file <draft>`), then record the
@@ -30,31 +30,25 @@ When a skill says "publish to the issue tracker", run the draft gate, then
 
 ## Conventions
 
-- **Title** of a new issue (older titles are not a model): roadmap work
-  is `[M<n>] <summary>`; everything else is `<scope>: <summary>` with a
-  lowercase scope from existing issues (`client:`, `daemon:`, `xtask:`).
-- **Milestone**: roadmap work carries its `M<n>: ...` milestone; a
-  sub-issue takes its parent's milestone; any other issue gets one only
-  when the user assigns it. An issue with a v1 milestone (`M0` to `M10`)
-  belongs on the "cssh-rs v1 Roadmap" board; see **Add to board**.
-- **Labels**: the ones from `.github/labels.yml` that fit; a new label
-  needs a PR to that file. Wayfinder maps and tickets carry only their
-  `wayfinder:*` label.
+- **Title** of a new issue: `<scope>: <summary>` with a lowercase scope
+  naming the area; reuse scopes from existing issues.
+- **Labels**: the ones that fit from `.github/labels.yml` and, if it
+  exists, `.github/repo-labels.yml`. A new label for this repo alone goes
+  in `.github/repo-labels.yml`; one for every repo needs a PR to
+  `whmade/baseline`, since `.github/labels.yml` is synced. A label in
+  neither file, such as one created by hand, gets deleted. Wayfinder maps
+  and tickets carry only their `wayfinder:*` label.
 
 ## Operations
 
-The sub-issue and blocking flags need `gh` 2.94 or newer.
+The `--parent` and `--blocked-by` flags need `gh` 2.94 or newer. On older
+`gh`, use the REST fallback named in **Sub-issue** and **Blocking**.
 
 - **Create**: `gh issue create --title "..." --body-file <draft>`, plus
-  `--label`, `--milestone "<full milestone title>"`, `--parent <n>`, and
-  `--blocked-by <n>,<n>` as drafted.
-- **Add to board**: right after an issue gets a v1 milestone (at creation
-  or later), `gh project item-add 1 --owner whmade --url <issue-url>`. The
-  call needs a token with Projects write; when it fails on permissions,
-  give the user the issue URL to add by hand.
-- **Read**: `gh issue view <n> --json number,title,body,labels,milestone,comments,parent,subIssues,blockedBy`.
-- **List**: `gh issue list --state open --json number,title,body,labels,milestone,comments`
-  with `--label`, `--milestone`, and `--state` filters.
+  `--label`, `--parent <n>`, and `--blocked-by <n>,<n>` as drafted.
+- **Read**: `gh issue view <n> --json number,title,body,labels,comments,parent,subIssues,blockedBy`.
+- **List**: `gh issue list --state open --json number,title,body,labels,comments`
+  with `--label` and `--state` filters.
 - **Comment**: `gh issue comment <n> --body-file <draft>`.
 - **Edit**: `gh issue edit <n> --body-file <draft>` for a new body,
   `--title "..."` for a new title.
@@ -62,16 +56,22 @@ The sub-issue and blocking flags need `gh` 2.94 or newer.
   `--remove-label "..."`.
 - **Close**: comment first if there is something to say, then
   `gh issue close <n>`.
-- **Sub-issue**: `gh issue edit <child> --parent <parent>`.
+- **Sub-issue**: `gh issue edit <child> --parent <parent>`. REST fallback:
+  `gh api --method POST repos/whmade/cssh-rs/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`.
 - **Blocking**: GitHub's native issue dependencies,
-  `gh issue edit <blocked> --add-blocked-by <n>,<n>`. An issue is
-  unblocked once every issue in its `blockedBy` is closed.
+  `gh issue edit <blocked> --add-blocked-by <n>,<n>`. REST fallback:
+  `gh api --method POST repos/whmade/cssh-rs/issues/<blocked>/dependencies/blocked_by -F issue_id=<blocker-db-id>`.
+  An issue is unblocked once every issue in its `blockedBy` is closed.
+
+A `<...-db-id>` is the issue's numeric database id
+(`gh api repos/whmade/cssh-rs/issues/<n> --jq .id`), not its `#number`.
 
 ## Research findings
 
 `/research` and wayfinder `research` tickets publish one comment on the
-related issue, through the draft gate. That comment is the only artifact
-of the research. It is:
+related issue, through the draft gate, plus one on each other issue a
+finding bears on. Those comments are the only artifacts of the research.
+Each is:
 
 - **Concise**: the answer and the facts the decision needs, in a few short
   paragraphs or bullets.
@@ -82,17 +82,21 @@ of the research. It is:
 When no related issue exists yet, report the findings in the session and
 fold them into the spec or ticket draft.
 
+The comment on the related issue links the comments on the other issues;
+publish those first to get their URLs.
+
 ## Pull requests as a triage surface
 
-**PRs as a request surface: no.** _(Set to `yes` if this repo treats
-external PRs as feature requests; `/triage` reads this flag.)_
+**PRs as a request surface: no.** _(A repo that treats external PRs as
+feature requests overrides this with `yes` in its `AGENTS.md`; `/triage`
+reads this flag.)_
 
 When set to `yes`, PRs run through the same labels and states as issues,
 using the `gh pr` equivalents: `gh pr view <n> --comments`, `gh pr diff <n>`,
 `gh pr comment`, `gh pr edit --add-label` / `--remove-label`, `gh pr close`.
 Triage lists only external PRs, from anyone but an owner, member, or
 collaborator:
-`gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
+`gh api --paginate 'repos/whmade/cssh-rs/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
 GitHub shares one number space across issues and PRs, so resolve a bare
 `#42` with `gh pr view 42` and fall back to `gh issue view 42`.
 

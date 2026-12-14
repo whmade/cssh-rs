@@ -20,12 +20,7 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Versions (please complete the following information):**
- - Windows
-     - Edition: [e.g. Windows 10 Pro]
-     - Version: [e.g. 22H2]
-     - OS build: [e.g. 19045.5371]
- - Terminal Emulator [e.g. CMD.exe]
-- cssh-rs Version: [e.g. 0.17.0]
+- cssh-rs Version: [e.g. 0.1.0]
 
 **Additional context**
 Add any other context about the problem here.

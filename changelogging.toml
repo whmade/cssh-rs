@@ -2,7 +2,7 @@ order = ["security", "feature", "bugfix", "deprecation", "removal"]
 
 [context]
 name = "cssh-rs"
-version = "0.19.1"
+version = "unreleased"
 url = "https://github.com/whmade/cssh-rs"
 
 [paths]

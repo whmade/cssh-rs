@@ -1,7 +1,8 @@
 # Triage labels
 
 The skills speak in terms of five canonical triage roles. This file maps
-those roles to the label strings used in this repo's issue tracker.
+those roles to the label strings used in this repo's issue tracker. The
+labels themselves are defined in `.github/labels.yml`.
 
 | Label in mattpocock/skills | Label in our tracker | Meaning                                  |
 | -------------------------- | -------------------- | ---------------------------------------- |
