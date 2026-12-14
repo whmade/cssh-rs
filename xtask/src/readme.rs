@@ -179,6 +179,11 @@ pub fn replace_readme_help_section(readme: &str, new_help: &str) -> Result<Strin
     Ok(format!("{before}{new_help}{after}"))
 }
 
+/// Return `text` with `\r\n` line endings, the form the help section is matched in.
+fn with_crlf_line_endings(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\n', "\r\n")
+}
+
 /// Compare the live `--help` output against the README's embedded help section.
 ///
 /// Prints a colored diff to stdout when they differ.
@@ -198,7 +203,7 @@ pub fn check_readme_help<S: ReadmeSystem>(system: &S) -> Result<()> {
     let raw_help = system.get_help_output()?;
     let actual_help = normalize_help_output(&raw_help);
 
-    let readme = system.read_readme()?;
+    let readme = with_crlf_line_endings(&system.read_readme()?);
     let readme_help = extract_readme_help_section(&readme)?;
 
     if actual_help == readme_help {
@@ -242,7 +247,8 @@ pub fn update_readme_help<S: ReadmeSystem>(system: &S) -> Result<bool> {
     let raw_help = system.get_help_output()?;
     let actual_help = normalize_help_output(&raw_help);
 
-    let readme = system.read_readme()?;
+    let original_readme = system.read_readme()?;
+    let readme = with_crlf_line_endings(&original_readme);
     let readme_help = extract_readme_help_section(&readme)?;
 
     if actual_help == readme_help {
@@ -251,7 +257,10 @@ pub fn update_readme_help<S: ReadmeSystem>(system: &S) -> Result<bool> {
     }
 
     log::warn!("README.md help section is outdated - fixing it.");
-    let new_readme = replace_readme_help_section(&readme, &actual_help)?;
+    let mut new_readme = replace_readme_help_section(&readme, &actual_help)?;
+    if !original_readme.contains("\r\n") {
+        new_readme = new_readme.replace("\r\n", "\n");
+    }
     system.write_readme(&new_readme)?;
     log::info!("README.md help section has been updated with current --help output.");
 

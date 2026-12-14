@@ -98,6 +98,20 @@ fn test_check_readme_help_passes_when_identical() {
 }
 
 #[test]
+fn test_check_readme_help_passes_for_identical_readme_with_lf_line_endings() {
+    let help = "Cluster SSH tool\n\nUsage: cssh-rs.exe";
+    let mut mock = MockReadmeSystemMock::new();
+    mock.expect_get_help_output()
+        .returning(move || Ok(help.to_owned()));
+    mock.expect_read_readme()
+        .returning(move || Ok(make_readme(&help.replace('\n', "\r\n")).replace("\r\n", "\n")));
+
+    let result = check_readme_help(&mock);
+
+    assert!(result.is_ok());
+}
+
+#[test]
 fn test_check_readme_help_fails_when_different() {
     let mut mock = MockReadmeSystemMock::new();
     mock.expect_get_help_output()
@@ -158,6 +172,32 @@ fn test_update_readme_help_returns_true_and_writes_new_content_when_different() 
 
     assert!(result, "should return true when README was updated");
     assert_eq!(*written.lock().unwrap(), make_readme(new_help));
+}
+
+#[test]
+fn test_update_readme_help_keeps_lf_line_endings() {
+    let new_help = "new help text\n\nUsage: cssh-rs.exe";
+    let mut mock = MockReadmeSystemMock::new();
+    mock.expect_get_help_output()
+        .returning(move || Ok(new_help.to_owned()));
+    mock.expect_read_readme()
+        .returning(|| Ok(make_readme("old help").replace("\r\n", "\n")));
+
+    let written = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+    let written_clone = written.clone();
+    mock.expect_write_readme()
+        .times(1)
+        .returning(move |content| {
+            *written_clone.lock().unwrap() = content.to_owned();
+            Ok(())
+        });
+
+    update_readme_help(&mock).unwrap();
+
+    assert_eq!(
+        *written.lock().unwrap(),
+        make_readme(&new_help.replace('\n', "\r\n")).replace("\r\n", "\n")
+    );
 }
 
 #[test]
