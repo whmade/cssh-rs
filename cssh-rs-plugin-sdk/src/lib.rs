@@ -5,7 +5,7 @@
 //! entrypoint, and the golden-trace test helpers land in M2; this crate
 //! exists so plugin authors have a stable dependency edge ahead of time.
 //! Non-Rust plugins can skip this crate and speak the wire protocol
-//! directly. It builds on the manifest schema from `cssh-rs-plugin-api`.
+//! directly. It will build on the manifest schema from `cssh-rs-plugin-api`.
 
 #![deny(clippy::implicit_return)]
 #![allow(clippy::needless_return, clippy::doc_overindented_list_items)]

@@ -4,8 +4,5 @@ version.workspace = true
 edition = "2021"
 license-file = "../LICENSE"
 
-[dependencies]
-cssh-rs-plugin-api = { path = "../cssh-rs-plugin-api" }
-
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly)'] }
