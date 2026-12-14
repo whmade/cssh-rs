@@ -2,7 +2,7 @@
 name = "cssh-rs-core"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 
 [lib]
 name = "cssh_rs_core"

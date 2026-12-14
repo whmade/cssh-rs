@@ -11,7 +11,7 @@
   <a href="#cross-platform"><img src="https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white" alt="macOS"></a>
 </p>
 <p align="center">
-  <a href="./LICENSE.txt"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg"></a>
   <a href="https://github.com/whmade/cssh-rs/releases/latest"><img src="https://img.shields.io/github/v/release/whmade/cssh-rs.svg"></a>
   <a href="https://github.com/whmade/cssh-rs/releases"><img src="https://img.shields.io/github/downloads/whmade/cssh-rs/total"></a><br>
   <a href="https://github.com/whmade/cssh-rs/actions/workflows/post-submit.yml"><img src="https://github.com/whmade/cssh-rs/actions/workflows/post-submit.yml/badge.svg"></a>

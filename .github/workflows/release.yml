@@ -54,7 +54,7 @@ jobs:
           cp artifacts/cssh-rs.exe package/cssh-rs.exe
 
           cp README.md package/
-          cp LICENSE.txt package/
+          cp LICENSE package/
 
           (cd package && zip -9 "../${ASSET}.zip" ./*)
 

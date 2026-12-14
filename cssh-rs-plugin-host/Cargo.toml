@@ -2,7 +2,7 @@
 name = "cssh-rs-plugin-host"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 
 [dependencies]
 cssh-rs-plugin-api = { path = "../cssh-rs-plugin-api" }
