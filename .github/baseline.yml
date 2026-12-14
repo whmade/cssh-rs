@@ -1,6 +1,9 @@
 release: v1.2.0
 layers: [base, rust]
 targets: [x86_64-pc-windows-msvc]
+cargo-flags:
+  clippy: [--all-features]
+  test: [--all-features]
 archive:
   name: cssh-rs-v{{VERSION}}-{{TARGET}}
   files: [README.md, LICENSE]

@@ -50,8 +50,10 @@ jobs:
               - 'xtask/**'
               - 'rustfmt.toml'
             workflows:
+              - '.github/baseline.yml'
               - '.github/workflows/pre-submit.yml'
               - '.github/workflows/post-submit.yml'
+              - '.github/workflows/rust-checks.yml'
               - '.github/workflows/_*.yml'
 
   build:
@@ -63,6 +65,13 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.src == 'true' || needs.detect-changes.outputs.workflows == 'true'
     uses: ./.github/workflows/_checks-standalone.yml
+
+  rust-checks:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.src == 'true' || needs.detect-changes.outputs.workflows == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/rust-checks.yml
 
   ci:
     needs: build
@@ -229,7 +238,7 @@ jobs:
       artifact: diff-cover-comment
 
   ci-summary:
-    needs: [detect-changes, build, checks-standalone, ci, e2e, coverage-report, diff-cover, post-coverage-comment, post-diff-cover-comment]
+    needs: [detect-changes, build, checks-standalone, rust-checks, ci, e2e, coverage-report, diff-cover, post-coverage-comment, post-diff-cover-comment]
     if: always()
     runs-on: *runner
     steps:
