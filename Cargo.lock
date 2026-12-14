@@ -3226,7 +3226,6 @@ dependencies = [
  "log",
  "log-panics",
  "mockall",
- "semver",
  "simplelog",
  "testing_logger",
  "time",

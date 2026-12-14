@@ -4,6 +4,7 @@ targets: [x86_64-pc-windows-msvc]
 archive:
   name: cssh-rs-v{{VERSION}}-{{TARGET}}
   files: [README.md, LICENSE]
+release-notes: templates/release_template.md
 additions:
   .github/ISSUE_TEMPLATE/bug_report.md: |
     - Windows

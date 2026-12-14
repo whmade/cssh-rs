@@ -29,7 +29,7 @@ multiple hosts simultaneously with synchronized keystroke distribution.
 - **macOS platform crate**: `cssh-rs-platform-macos` - macOS trait implementations; scaffolded with `unimplemented!()` stubs until M5 (`cssh-rs-platform-macos/src/lib.rs`)
 - **Modules**: `cssh-rs-core/src/client/`, `cssh-rs-core/src/daemon/`, `cssh-rs-core/src/utils/`
 - **Tests**: `cssh-rs-core/src/tests/` with component-based organization (`test_*.rs` naming)
-- **xtask**: `xtask/` - Developer automation tasks (README checks, release, changelog, social preview)
+- **xtask**: `xtask/` - Developer automation tasks (README checks, social preview)
 - **Config**: `.config/` - grouped, shared marker files consumed by both
   `xtask` and CI. Each area gets a `.config/<group>/` subdirectory holding
   `<identifier>.<kind>` files, where `<kind>` is `version` or `regex` and
@@ -108,6 +108,11 @@ The five default role labels. See `docs/agents/triage-labels.md`.
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See
 `docs/agents/domain.md`.
+
+### Releases
+
+An issue on `whmade/baseline` requests a release of this repo. Before
+releasing, read `docs/agents/releases.md`.
 
 ### Repo overrides
 

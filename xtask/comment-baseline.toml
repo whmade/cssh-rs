@@ -58,7 +58,6 @@
 "xtask/src/cross_test/system.rs" = 1
 "xtask/src/main.rs" = 1
 "xtask/src/record_demo.rs" = 3
-"xtask/src/release.rs" = 10
 "xtask/src/social_preview.rs" = 10
 "xtask/src/tests/test_cross_build.rs" = 2
 "xtask/src/tests/test_record_demo.rs" = 1

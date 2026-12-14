@@ -5,7 +5,6 @@
 
 #![cfg_attr(coverage_nightly, feature(coverage_attribute))]
 
-mod changelog;
 mod comments;
 mod coverage;
 mod cross_build;
@@ -13,7 +12,6 @@ mod cross_test;
 mod inject_agent_token;
 mod readme;
 mod record_demo;
-mod release;
 mod social_preview;
 mod typography;
 mod vm;
@@ -51,12 +49,6 @@ enum Command {
     CheckReadmeHelp,
     /// Update the README help section to match `cargo run --package cssh-rs -- --help`.
     UpdateReadmeHelp,
-    /// Generate changelog for the current version from news fragments.
-    GenerateChangelog,
-    /// Prepare a new release: bump version, create maintenance branch, commit, push.
-    PrepareRelease,
-    /// Create and push an annotated git release tag for the current version.
-    CreateReleaseTag,
     /// Render the 1280x640 social preview PNG from templates/social-preview.html
     /// using headless Chromium via the pinned Playwright Docker image.
     GenerateSocialPreview {
@@ -229,15 +221,6 @@ fn run() -> Result<()> {
                 // Exit 1 to abort the pre-commit hook when the README was modified.
                 std::process::exit(1);
             }
-        }
-        Command::GenerateChangelog => {
-            changelog::generate_changelog(&changelog::RealSystem)?;
-        }
-        Command::PrepareRelease => {
-            release::prepare_release(&release::RealSystem)?;
-        }
-        Command::CreateReleaseTag => {
-            release::create_release_tag(&release::RealSystem)?;
         }
         Command::GenerateSocialPreview { out, token } => {
             social_preview::generate_social_preview(&social_preview::RealSystem, out, token)?;
