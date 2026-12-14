@@ -85,7 +85,20 @@ Configuration for the `mattpocock-skills` plugin, enabled in
 GitHub issues on `whmade/cssh-rs`. Every text a skill writes there
 (issue, comment, body or title edit) is drafted under `.scratch/` and
 published only once the user approves it. See
-`docs/agents/issue-tracker.md`.
+`docs/agents/issue-tracker.md`, plus these cssh-rs rules:
+
+- **Title**: roadmap work is `[M<n>] <summary>`.
+- **Milestone**: roadmap work carries its `M<n>: ...` milestone, a
+  sub-issue takes its parent's, and any other issue gets one only when
+  the user assigns it. Draft it in the issue's `index.md` entry, create
+  with `--milestone "<full milestone title>"`, and add `milestone` to
+  the `--json` fields when reading or listing issues.
+- **Board**: right after an issue gets a v1 milestone (`M0` to `M10`),
+  at creation or later, run
+  `gh project item-add 1 --owner whmade --url <issue-url>` to put it on
+  the "cssh-rs v1 Roadmap" board. The call needs a token with Projects
+  write; when it fails on permissions, give the user the issue URL to add
+  by hand.
 
 ### Triage labels
 
