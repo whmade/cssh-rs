@@ -247,10 +247,6 @@ cssh-rs uses pre-commit githooks to enforce good code style.<br>
 Install them via ``git config --local core.hooksPath .githooks/``.
 
 ## Releases
-Step by step guide to create a new release:
-- `cargo xtask prepare-release` and follow the instructions
-- Create a pull request from the new maintenance branch to main OR cherry-pick the new Version change from the existing maintenance branch to main
-- `cargo xtask create-release-tag` and follow the instructions
-- Revise the automatically created Release Draft and publish it
+Releases are prepared and drafted by the shared workflows of `whmade/baseline`; the [Release Process](./CONTRIBUTING.md#release-process) lists the steps.
 
 [^1]: The demo clip is generated reproducibly by `cargo xtask record-demo` and published to the `demo-assets` branch.

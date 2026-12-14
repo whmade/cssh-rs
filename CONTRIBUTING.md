@@ -299,12 +299,16 @@ One-time setup: "Allow GitHub Actions to create and approve pull requests" must 
 
 ### Release Process
 
-cssh-rs follows a structured release process:
+cssh-rs releases through the shared workflows of `whmade/baseline`:
 
-1. **Prepare release** with `cargo xtask prepare-release`
-2. **Create pull request** from maintenance branch to main
-3. **Create release tag** with `cargo xtask create-release-tag`
-4. **Publish release** through GitHub Actions
+1. **Request the release** with an issue on `whmade/baseline` and its
+   label `start-release`; that opens the PR "Version X.Y.Z" into the
+   `X.Y-maintenance` branch
+2. **Merge that PR**; the release workflow drafts the release `vX.Y.Z`
+3. **Publish the draft**
+4. **Merge the PR** that ports the release into `main`
+
+[`docs/agents/releases.md`](docs/agents/releases.md) has the details.
 
 Contributors don't need to worry about releases - maintainers handle this process.
 

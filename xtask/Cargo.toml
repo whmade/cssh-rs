@@ -13,7 +13,6 @@ anyhow        = "1"
 clap          = { version = "4", features = ["derive"] }
 cssh-rs-meta  = { path = "../cssh-rs-meta" }
 toml_edit     = "0.25"
-semver        = "1.0"
 log           = "0.4.31"
 log-panics    = "2.1.0"
 simplelog     = "0.12.2"
