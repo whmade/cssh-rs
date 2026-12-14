@@ -1,7 +1,7 @@
 # Triggered by the `push` that lands on the target branch. This covers
-# both human merges and Dependabot auto-merges: the auto-merge workflow
-# enables `--auto` with a personal access token (not the default
-# `GITHUB_TOKEN`), so GitHub's anti-loop safeguard - which suppresses
+# both human merges and Dependabot merges: the baseline's merger merges
+# Dependabot PRs as the baseline App, not with the default
+# `GITHUB_TOKEN`, so GitHub's anti-loop safeguard - which suppresses
 # workflow runs for `GITHUB_TOKEN`-attributed events - does not apply and
 # the merge's `push` fires normally. The run carries the pushed branch as
 # its head_branch, so downstream `workflow_run` consumers (see

@@ -7,8 +7,8 @@
   },
   "enabledPlugins": {
     "workflows@whmade": true,
+    "mattpocock-skills@claude-plugins-official": true,
     "rust-analyzer-lsp@whmade": true,
-    "rust-analyzer-lsp@claude-plugins-official": false,
-    "mattpocock-skills@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": false
   }
 }
