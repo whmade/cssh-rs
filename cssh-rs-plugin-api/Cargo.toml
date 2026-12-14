@@ -2,7 +2,7 @@
 name = "cssh-rs-plugin-api"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 
 [dependencies]
 serde = "1.0.228"

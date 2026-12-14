@@ -2,7 +2,7 @@
 name = "cssh-rs-platform-macos"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly)'] }

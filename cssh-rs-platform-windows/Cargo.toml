@@ -2,7 +2,7 @@
 name = "cssh-rs-platform-windows"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 
 [features]
 mock = ["dep:mockall"]

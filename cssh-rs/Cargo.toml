@@ -2,7 +2,7 @@
 name = "cssh-rs"
 version.workspace = true
 edition = "2021"
-license-file = "../LICENSE.txt"
+license-file = "../LICENSE"
 default-run = "cssh-rs"
 
 [[bin]]
