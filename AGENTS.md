@@ -69,11 +69,12 @@ has two blind spots:
 
 ## Workflow skills
 
-The `/workflows:commit`, `/workflows:github-pr`, and `/workflows:scrutinize`
-skills come from the `workflows@whmade` marketplace plugin, enabled in
-`.claude/settings.json`. They are generic and read the repo-specific
-conventions documented below (`## Code style`, `## Testing`,
-`## Commit conventions`, `## Pull requests`).
+The `/workflows:commit`, `/workflows:github-pr`, `/workflows:scrutinize`
+and `/workflows:delete-comment` skills come from the `workflows@whmade`
+marketplace plugin, enabled in `.claude/settings.json`. They are generic
+and read the repo-specific conventions documented below (`## Code style`
+and its `### Comments`, `## Testing`, `## Commit conventions`,
+`## Pull requests`).
 
 ## Agent skills
 
@@ -219,15 +220,16 @@ The ban is a ratchet. `xtask/comment-baseline.toml` records how many
 comment lines each file may still hold; the check fails when a file holds
 more, and when it holds fewer so the baseline is stale. After deleting
 comments, run `cargo xtask check-comments --update-baseline`, which only
-ever lowers counts.
+ever lowers counts. `cargo xtask check-comments --list` prints every
+counted comment.
 
 Adding a comment is the rare exception, for a local decision record - a
 platform quirk, an ordering invariant, a magic number - that a reader
 needs at that exact spot: raise the file's count in the baseline by hand
 and justify it in the commit message, so the reviewer signs it off.
 
-`/delete-comment` (`.claude/skills/delete-comment/`) reviews the
-remaining comments and deletes those that do not earn their place.
+`/workflows:delete-comment` reviews the remaining comments and deletes
+those that do not earn their place.
 
 ## Development Patterns
 
