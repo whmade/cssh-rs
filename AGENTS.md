@@ -272,8 +272,11 @@ Use the `/workflows:commit` skill to draft messages. Repo specifics:
   ~72 characters.
 - Do NOT pre-append a PR number in parentheses (`(#123)`) - GitHub's
   squash-merge adds it automatically when the PR lands.
-- **Issue/PR references**: use a `GitHub: #<number>` trailer in the footer,
-  one per line, never in the subject or body prose. Do not use `Fixes:`.
+- **Issue/PR references**: one per line in the footer, never in the
+  subject or body prose. A commit that resolves an issue ends with a
+  `Closes: #<number>` trailer, so the issue closes when the commit lands
+  on `main`; every other reference is a `GitHub: #<number>` trailer. Do
+  not use `Fixes:`.
 - **AI co-authorship (MANDATORY for AI-generated commits)**: include exactly
   one `Co-authored-by: <Model Name> <noreply@anthropic.com>` trailer (e.g.
   `Co-authored-by: Claude Opus 4.6 <noreply@anthropic.com>`), using the
