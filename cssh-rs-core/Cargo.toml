@@ -8,7 +8,7 @@ license-file = "../LICENSE"
 name = "cssh_rs_core"
 
 [dependencies]
-bracoxide = "0.1.8"
+bracoxide = "0.2.0"
 chrono = "0.4.44"
 clap = { version = "4.6.1", features = ["derive"] }
 cli-clipboard = "0.4.0"
