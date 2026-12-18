@@ -49,7 +49,7 @@ jobs:
         uses: baptiste0928/cargo-install@v3
         with:
           crate: cargo-llvm-cov
-          version: "^0.8.0"
+          version: "^0.9.0"
 
       # A fresh checkout looks newer than the restored artifacts, so cargo would
       # recompile our crates here and skew coverage; age source below them so it
