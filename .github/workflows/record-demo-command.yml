@@ -95,7 +95,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Post the in-progress comment
-        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
         with:
           number: ${{ needs.authorize.outputs.pr_number }}
           header: demo-preview
@@ -212,7 +212,7 @@ jobs:
             fs.writeFileSync('body.md', body + '\n');
 
       - name: Update the sticky comment
-        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
         with:
           number: ${{ needs.authorize.outputs.pr_number }}
           header: demo-preview
