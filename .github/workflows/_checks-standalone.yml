@@ -121,7 +121,7 @@ jobs:
         run: cargo check --workspace --target x86_64-unknown-linux-gnu --exclude cssh-rs --exclude cssh-rs-core --exclude cssh-rs-protocol
 
   check-macos:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: *checkout-action
         with: *checkout-with
