@@ -58,7 +58,7 @@ jobs:
 
       - name: Post comment
         if: steps.comment.outputs.pr_number != ''
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           number: ${{ steps.comment.outputs.pr_number }}
           header: ${{ steps.comment.outputs.header }}
