@@ -14,7 +14,7 @@ dependencies = [
     "pyperclip==1.11.0",
     "cryptography==50.0.2",
     "mss==10.2.0",
-    "imageio==2.38.2",
+    "imageio==2.39.0",
     "imageio-ffmpeg==0.8.2",
     "pillow==13.0.0",
 ]
